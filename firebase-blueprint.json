@@ -1,0 +1,259 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Public/workspace user profile without PII email.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "role": { "type": "string", "enum": ["student", "instructor", "super_admin"] },
+        "status": { "type": "string", "enum": ["active", "suspended"] },
+        "streakCount": { "type": "number" },
+        "lastActiveDate": { "type": "string", "maxLength": 20 },
+        "dailyGoalMinutes": { "type": "number" },
+        "enrolledCourseIds": { "type": "array", "description": "Bounded up to 30 course IDs" },
+        "completedLessonIds": { "type": "array", "description": "Bounded up to 200 lesson IDs" },
+        "completedLabIds": { "type": "array", "description": "Bounded up to 50 lab IDs" },
+        "bookmarks": { "type": "array", "description": "Bounded up to 100 bookmark IDs" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "role", "status", "streakCount", "dailyGoalMinutes", "enrolledCourseIds", "completedLessonIds", "completedLabIds", "bookmarks", "createdAt", "updatedAt"]
+    },
+    "UserPrivateInfo": {
+      "title": "UserPrivateInfo",
+      "description": "Isolated PII document for user email.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "maxLength": 254 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "updatedAt"]
+    },
+    "AdminMarker": {
+      "title": "AdminMarker",
+      "description": "Trusted role document for super admins.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "role": { "type": "string", "enum": ["super_admin", "admin"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "role", "createdAt"]
+    },
+    "CourseRecord": {
+      "title": "CourseRecord",
+      "description": "Admin-managed Salesforce course or curriculum track.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "track": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "description": { "type": "string", "minLength": 2, "maxLength": 2000 },
+        "level": { "type": "string", "enum": ["Beginner", "Intermediate", "Advanced"] },
+        "published": { "type": "boolean" },
+        "instructorId": { "type": "string", "maxLength": 128 },
+        "resourceLinks": { "type": "array", "description": "Bounded up to 20 URLs/titles" },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "title", "track", "description", "level", "published", "instructorId", "resourceLinks", "createdBy", "createdAt", "updatedAt"]
+    },
+    "CourseModule": {
+      "title": "CourseModule",
+      "description": "Module belonging to a Firestore course.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "courseId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "order": { "type": "number" },
+        "summary": { "type": "string", "maxLength": 1000 },
+        "theory": { "type": "string", "maxLength": 20000 },
+        "published": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "courseId", "title", "order", "summary", "theory", "published", "createdAt", "updatedAt"]
+    },
+    "CustomQuestion": {
+      "title": "CustomQuestion",
+      "description": "Admin or Instructor created MCQ question.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "moduleId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "track": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "questionType": { "type": "string", "enum": ["multiple-choice", "multiple-select", "true-false", "scenario", "output", "debugging", "coding", "interview"] },
+        "difficulty": { "type": "string", "enum": ["beginner", "intermediate", "advanced"] },
+        "topic": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "prompt": { "type": "string", "minLength": 5, "maxLength": 2000 },
+        "options": { "type": "array", "description": "2 to 6 string options" },
+        "correctIndices": { "type": "array", "description": "1 to 6 numeric indices" },
+        "explanation": { "type": "string", "minLength": 5, "maxLength": 2500 },
+        "published": { "type": "boolean" },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "moduleId", "track", "questionType", "difficulty", "topic", "prompt", "options", "correctIndices", "explanation", "published", "createdBy", "createdAt", "updatedAt"]
+    },
+    "MockExam": {
+      "title": "MockExam",
+      "description": "Custom or certification mock exam.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "certId": { "type": "string", "maxLength": 100 },
+        "durationMinutes": { "type": "number" },
+        "passingScore": { "type": "number" },
+        "questionCount": { "type": "number" },
+        "published": { "type": "boolean" },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "title", "certId", "durationMinutes", "passingScore", "questionCount", "published", "createdBy", "createdAt", "updatedAt"]
+    },
+    "QuizAttempt": {
+      "title": "QuizAttempt",
+      "description": "Student quiz or mock exam attempt record.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "moduleId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "examTitle": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "score": { "type": "number" },
+        "totalQuestions": { "type": "number" },
+        "correctCount": { "type": "number" },
+        "difficulty": { "type": "string", "maxLength": 40 },
+        "durationSeconds": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "moduleId", "examTitle", "score", "totalQuestions", "correctCount", "difficulty", "durationSeconds", "createdAt"]
+    },
+    "Submission": {
+      "title": "Submission",
+      "description": "Student lab, assignment, or project submission.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "studentName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "itemType": { "type": "string", "enum": ["lab", "project", "assignment"] },
+        "itemId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "itemTitle": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "codeOrNotes": { "type": "string", "minLength": 1, "maxLength": 20000 },
+        "status": { "type": "string", "enum": ["submitted", "reviewed", "approved", "needs_revision"] },
+        "feedback": { "type": "string", "maxLength": 4000 },
+        "grade": { "type": "number" },
+        "reviewedBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "studentName", "itemType", "itemId", "itemTitle", "codeOrNotes", "status", "feedback", "grade", "reviewedBy", "createdAt", "updatedAt"]
+    },
+    "CodeSnippet": {
+      "title": "CodeSnippet",
+      "description": "Saved Apex, SOQL, SOSL, or LWC snippet in Coding Playground.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "language": { "type": "string", "enum": ["apex", "soql", "sosl", "lwc"] },
+        "code": { "type": "string", "minLength": 1, "maxLength": 25000 },
+        "notes": { "type": "string", "maxLength": 2000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "title", "language", "code", "notes", "createdAt", "updatedAt"]
+    },
+    "Certificate": {
+      "title": "Certificate",
+      "description": "Earned Salesforce Academy completion certificate.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "studentName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "trackId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "trackTitle": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "scorePercent": { "type": "number" },
+        "issuedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "studentName", "trackId", "trackTitle", "scorePercent", "issuedAt"]
+    },
+    "CertConfig": {
+      "title": "CertConfig",
+      "description": "Admin-editable certification exam guide weights.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "passingScore": { "type": "number" },
+        "durationMinutes": { "type": "number" },
+        "sectionsSummary": { "type": "string", "maxLength": 5000 },
+        "active": { "type": "boolean" },
+        "updatedBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "title", "passingScore", "durationMinutes", "sectionsSummary", "active", "updatedBy", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Workspace user profile without PII email."
+    },
+    "/users/{userId}/private/{docId}": {
+      "schema": { "$ref": "#/entities/UserPrivateInfo" },
+      "description": "Isolated PII email record readable only by owner or super admin."
+    },
+    "/admins/{userId}": {
+      "schema": { "$ref": "#/entities/AdminMarker" },
+      "description": "Trusted admin role registry."
+    },
+    "/courses/{courseId}": {
+      "schema": { "$ref": "#/entities/CourseRecord" },
+      "description": "Admin/Instructor managed courses."
+    },
+    "/courses/{courseId}/modules/{moduleId}": {
+      "schema": { "$ref": "#/entities/CourseModule" },
+      "description": "Modules belonging to a Firestore course."
+    },
+    "/customQuestions/{questionId}": {
+      "schema": { "$ref": "#/entities/CustomQuestion" },
+      "description": "Custom or imported MCQs."
+    },
+    "/mockExams/{examId}": {
+      "schema": { "$ref": "#/entities/MockExam" },
+      "description": "Mock exams created by admins or instructors."
+    },
+    "/quizAttempts/{attemptId}": {
+      "schema": { "$ref": "#/entities/QuizAttempt" },
+      "description": "Student quiz and exam attempt history."
+    },
+    "/submissions/{submissionId}": {
+      "schema": { "$ref": "#/entities/Submission" },
+      "description": "Student lab, assignment, and project submissions."
+    },
+    "/codeSnippets/{snippetId}": {
+      "schema": { "$ref": "#/entities/CodeSnippet" },
+      "description": "Saved coding playground snippets."
+    },
+    "/certificates/{certId}": {
+      "schema": { "$ref": "#/entities/Certificate" },
+      "description": "Issued academy completion certificates."
+    },
+    "/certConfigs/{certId}": {
+      "schema": { "$ref": "#/entities/CertConfig" },
+      "description": "Editable certification exam guide configs."
+    }
+  }
+}

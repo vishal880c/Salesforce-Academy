@@ -1,0 +1,6 @@
+{
+  "name": "Salesforce Academy",
+  "description": "AI-powered Salesforce Learning Management System covering Fundamentals, Admin, Apex Developer, LWC, Integrations, Interactive Labs, Coding Playground, 100+ MCQs per module, and Certification Prep.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
