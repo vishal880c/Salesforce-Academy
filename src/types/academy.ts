@@ -5,7 +5,8 @@ export type TrackId =
   | 'administrator'
   | 'developer'
   | 'lwc'
-  | 'advanced';
+  | 'advanced'
+  | 'prompt_builder';
 
 export type QuestionDifficulty = 'beginner' | 'intermediate' | 'advanced';
 
@@ -116,7 +117,7 @@ export interface GuidedProject {
   number: number;
   title: string;
   domain: string;
-  difficulty: 'Intermediate' | 'Advanced';
+  difficulty: 'Beginner' | 'Intermediate' | 'Advanced';
   estimatedHours: number;
   summary: string;
   requirements: string[];

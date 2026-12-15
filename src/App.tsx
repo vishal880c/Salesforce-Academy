@@ -1,5 +1,5 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { onAuthStateChanged, signInWithPopup, signOut } from 'firebase/auth';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { getRedirectResult, onAuthStateChanged, signInWithPopup, signOut, User } from 'firebase/auth';
 import {
   Award,
   BookOpen,
@@ -7,9 +7,9 @@ import {
   ChevronRight,
   Code2,
   FolderGit2,
+  GraduationCap,
   HelpCircle,
   LayoutDashboard,
-  LogIn,
   LogOut,
   Map as MapIcon,
   Menu,
@@ -22,7 +22,13 @@ import {
   Wrench,
   X,
 } from 'lucide-react';
-import { auth, googleProvider, testConnection } from './lib/firebase';
+import {
+  auth,
+  ensureSessionPersistence,
+  formatAuthError,
+  googleProvider,
+  SESSION_AUTH_FLAG,
+} from './lib/firebase';
 import {
   ensureUserProfile,
   fetchAllUsers,
@@ -57,12 +63,18 @@ import { CodingPlayground } from './components/CodingPlayground';
 import { AiTutorView } from './components/AiTutorView';
 import { CertificationsView, ProjectsView } from './components/CertificationsAndProjects';
 import { AdminDashboard } from './components/AdminDashboard';
+import { LoginGate, SuspendedAccountGate } from './components/LoginGate';
+import { PromptBuilderTutorialView } from './components/PromptBuilderTutorialView';
+import { PromptBuilderCourseView } from './components/PromptBuilderCourseView';
+import { ALL_COURSE_LESSONS } from './data/promptBuilderCourseData';
 
 type NavSection =
   | 'dashboard'
   | 'curriculum'
   | 'roadmap'
   | 'progress'
+  | 'pb-course'
+  | 'pb-tutorial'
   | 'questions'
   | 'labs'
   | 'playground'
@@ -76,6 +88,14 @@ const SECTION_META: Record<NavSection, { breadcrumb: string[]; title: string }> 
   curriculum: { breadcrumb: ['Main Menu', 'My Learning'], title: 'My Learning' },
   roadmap: { breadcrumb: ['Main Menu', 'Progress Roadmap'], title: 'Progress Roadmap' },
   progress: { breadcrumb: ['Main Menu', 'My Progress'], title: 'My Progress' },
+  'pb-course': {
+    breadcrumb: ['Practice & Tools', 'Prompt Builder Course'],
+    title: 'Salesforce Prompt Builder Learning Module',
+  },
+  'pb-tutorial': {
+    breadcrumb: ['Practice & Tools', 'Prompt Builder Setup'],
+    title: 'Prompt Builder Step-by-Step Setup',
+  },
   questions: { breadcrumb: ['Practice & Tools', 'Question Bank'], title: 'MCQ Question Bank' },
   labs: { breadcrumb: ['Practice & Tools', 'Practical Labs'], title: 'Practical Learning Lab' },
   playground: { breadcrumb: ['Practice & Tools', 'Playground'], title: 'Coding Playground' },
@@ -94,7 +114,10 @@ export default function App() {
   // Auth & User Profile
   const [authReady, setAuthReady] = useState(false);
   const [userProfile, setUserProfile] = useState<UserProfile | null>(null);
+  const [pendingAuthEmail, setPendingAuthEmail] = useState<string | null>(null);
   const [authError, setAuthError] = useState<string | null>(null);
+  const [signingIn, setSigningIn] = useState(false);
+  const inFlightSyncRef = useRef<{ uid: string; promise: Promise<UserProfile> } | null>(null);
 
   // Domain Data
   const [courses, setCourses] = useState<CourseRecord[]>([]);
@@ -105,11 +128,6 @@ export default function App() {
   const [submissions, setSubmissions] = useState<SubmissionRecord[]>([]);
   const [certificates, setCertificates] = useState<CertificateRecord[]>([]);
   const [allUsers, setAllUsers] = useState<UserProfile[]>([]);
-
-  // Local fallback progress when signed out
-  const [guestCompletedLessons, setGuestCompletedLessons] = useState<string[]>([]);
-  const [guestCompletedLabs, setGuestCompletedLabs] = useState<string[]>([]);
-  const [guestBookmarks, setGuestBookmarks] = useState<string[]>([]);
 
   // UI Shell Controls
   const [darkMode, setDarkMode] = useState<boolean>(() => {
@@ -132,6 +150,12 @@ export default function App() {
     nonce: number;
   } | null>(null);
 
+  // Prompt Builder Course deep-link request (from global search)
+  const [courseLessonRequest, setCourseLessonRequest] = useState<{
+    lessonId: string;
+    nonce: number;
+  } | null>(null);
+
   useEffect(() => {
     const root = document.documentElement;
     if (darkMode) {
@@ -143,14 +167,10 @@ export default function App() {
     }
   }, [darkMode]);
 
-  useEffect(() => {
-    testConnection();
-  }, []);
-
   const loadWorkspaceData = useCallback(async (profile: UserProfile) => {
     const isStaff = profile.role === 'instructor' || profile.role === 'super_admin';
-    try {
-      const [crs, cq, exams, cfgs, attempts, subs, certs] = await Promise.all([
+    const [crsRes, cqRes, examsRes, cfgsRes, attemptsRes, subsRes, certsRes] =
+      await Promise.allSettled([
         fetchCourses(isStaff),
         fetchCustomQuestions(isStaff),
         fetchMockExams(isStaff),
@@ -159,65 +179,182 @@ export default function App() {
         fetchSubmissions(isStaff ? undefined : profile.uid),
         fetchCertificates(profile.uid),
       ]);
-      setCourses(crs);
-      setCustomQuestions(cq);
-      setMockExams(exams);
-      setCertConfigs(cfgs);
-      setQuizAttempts(attempts);
-      setSubmissions(subs);
-      setCertificates(certs);
 
-      if (isStaff) {
+    setCourses(crsRes.status === 'fulfilled' ? crsRes.value : []);
+    setCustomQuestions(cqRes.status === 'fulfilled' ? cqRes.value : []);
+    setMockExams(examsRes.status === 'fulfilled' ? examsRes.value : []);
+    setCertConfigs(cfgsRes.status === 'fulfilled' ? cfgsRes.value : []);
+    setQuizAttempts(attemptsRes.status === 'fulfilled' ? attemptsRes.value : []);
+    setSubmissions(subsRes.status === 'fulfilled' ? subsRes.value : []);
+    setCertificates(certsRes.status === 'fulfilled' ? certsRes.value : []);
+
+    if (isStaff) {
+      try {
         const usersList = await fetchAllUsers();
         setAllUsers(usersList);
-      } else {
+      } catch {
         setAllUsers([]);
       }
-    } catch {
-      // Errors are surfaced via handleFirestoreError logs when unexpected
+    } else {
+      setAllUsers([]);
     }
   }, []);
 
-  useEffect(() => {
-    const unsub = onAuthStateChanged(auth, async (fbUser) => {
-      if (!fbUser) {
-        setUserProfile(null);
-        setCourses([]);
-        setCustomQuestions([]);
-        setMockExams([]);
-        setCertConfigs([]);
-        setQuizAttempts([]);
-        setSubmissions([]);
-        setCertificates([]);
-        setAllUsers([]);
-        setAuthReady(true);
-        return;
+  const syncUserProfile = useCallback(
+    async (fbUser: User) => {
+      if (!fbUser.emailVerified) {
+        throw new Error('Please sign in with a Google account that has a verified email address.');
       }
 
-      try {
-        const profile = await ensureUserProfile(fbUser);
-        setUserProfile(profile);
-        setAuthReady(true);
-        await loadWorkspaceData(profile);
-      } catch (err) {
-        setAuthError(err instanceof Error ? err.message : 'Unable to load your profile.');
-        setAuthReady(true);
+      let profilePromise: Promise<UserProfile>;
+      if (inFlightSyncRef.current && inFlightSyncRef.current.uid === fbUser.uid) {
+        profilePromise = inFlightSyncRef.current.promise;
+      } else {
+        profilePromise = ensureUserProfile(fbUser);
+        inFlightSyncRef.current = { uid: fbUser.uid, promise: profilePromise };
       }
-    });
-    return () => unsub();
-  }, [loadWorkspaceData]);
+
+      let profile: UserProfile;
+      try {
+        profile = await profilePromise;
+      } finally {
+        if (inFlightSyncRef.current?.uid === fbUser.uid) {
+          inFlightSyncRef.current = null;
+        }
+      }
+
+      setUserProfile(profile);
+      setPendingAuthEmail(null);
+      setAuthError(null);
+      setAuthReady(true);
+      if (profile.status !== 'suspended') {
+        await loadWorkspaceData(profile);
+      }
+      return profile;
+    },
+    [loadWorkspaceData]
+  );
+
+  useEffect(() => {
+    let active = true;
+    let unsub: (() => void) | undefined;
+
+    const initAuthGate = async () => {
+      await ensureSessionPersistence();
+      if (!active) return;
+
+      const hasSessionLock =
+        typeof window !== 'undefined' && sessionStorage.getItem(SESSION_AUTH_FLAG) === '1';
+
+      if (!hasSessionLock && auth.currentUser) {
+        try {
+          await signOut(auth);
+        } catch {
+          // Ignore signOut cleanup errors
+        }
+      }
+
+      if (!active) return;
+
+      getRedirectResult(auth).catch(() => null);
+
+      unsub = onAuthStateChanged(auth, async (fbUser) => {
+        if (!active) return;
+
+        const sessionVerified =
+          typeof window !== 'undefined' && sessionStorage.getItem(SESSION_AUTH_FLAG) === '1';
+
+        if (!fbUser || !sessionVerified) {
+          if (fbUser && !sessionVerified) {
+            try {
+              await signOut(auth);
+            } catch {
+              // Ignore cleanup signOut error
+            }
+          }
+          setUserProfile(null);
+          setPendingAuthEmail(null);
+          setCourses([]);
+          setCustomQuestions([]);
+          setMockExams([]);
+          setCertConfigs([]);
+          setQuizAttempts([]);
+          setSubmissions([]);
+          setCertificates([]);
+          setAllUsers([]);
+          setAuthReady(true);
+          return;
+        }
+
+        setPendingAuthEmail(fbUser.email || fbUser.displayName || 'Google Account');
+        try {
+          await syncUserProfile(fbUser);
+        } catch (err) {
+          setAuthError(formatAuthError(err));
+          setAuthReady(true);
+        }
+      });
+    };
+
+    void initAuthGate();
+
+    return () => {
+      active = false;
+      if (unsub) unsub();
+    };
+  }, [syncUserProfile]);
 
   const handleSignIn = async () => {
+    if (signingIn) return;
     setAuthError(null);
+    setSigningIn(true);
     try {
-      await signInWithPopup(auth, googleProvider);
+      await ensureSessionPersistence();
+      if (typeof window !== 'undefined') {
+        sessionStorage.setItem(SESSION_AUTH_FLAG, '1');
+      }
+      const cred = await signInWithPopup(auth, googleProvider);
+      if (cred?.user) {
+        setPendingAuthEmail(cred.user.email || cred.user.displayName || 'Google Account');
+        await syncUserProfile(cred.user);
+      } else if (typeof window !== 'undefined') {
+        sessionStorage.removeItem(SESSION_AUTH_FLAG);
+      }
     } catch (err) {
-      setAuthError(err instanceof Error ? err.message : 'Sign-in cancelled or blocked.');
+      if (typeof window !== 'undefined') {
+        sessionStorage.removeItem(SESSION_AUTH_FLAG);
+      }
+      setAuthError(formatAuthError(err));
+    } finally {
+      setSigningIn(false);
+    }
+  };
+
+  const handleRetryProfileSync = async () => {
+    const current = auth.currentUser;
+    if (!current || signingIn) return;
+    setAuthError(null);
+    setSigningIn(true);
+    try {
+      if (typeof window !== 'undefined') {
+        sessionStorage.setItem(SESSION_AUTH_FLAG, '1');
+      }
+      await syncUserProfile(current);
+    } catch (err) {
+      setAuthError(formatAuthError(err));
+    } finally {
+      setSigningIn(false);
     }
   };
 
   const handleSignOut = async () => {
+    if (typeof window !== 'undefined') {
+      sessionStorage.removeItem(SESSION_AUTH_FLAG);
+    }
     await signOut(auth);
+    setUserProfile(null);
+    setPendingAuthEmail(null);
+    setAuthError(null);
     if (activeView === 'admin') {
       setActiveView('dashboard');
     }
@@ -228,51 +365,43 @@ export default function App() {
     if (auth.currentUser) {
       const refreshed = await ensureUserProfile(auth.currentUser);
       setUserProfile(refreshed);
-      await loadWorkspaceData(refreshed);
+      if (refreshed.status !== 'suspended') {
+        await loadWorkspaceData(refreshed);
+      }
     } else {
       await loadWorkspaceData(userProfile);
     }
   };
 
-  const completedLessonIds = userProfile ? userProfile.completedLessonIds : guestCompletedLessons;
-  const completedLabIds = userProfile ? userProfile.completedLabIds : guestCompletedLabs;
-  const bookmarks = userProfile ? userProfile.bookmarks : guestBookmarks;
+  const completedLessonIds = userProfile ? userProfile.completedLessonIds : [];
+  const completedLabIds = userProfile ? userProfile.completedLabIds : [];
+  const bookmarks = userProfile ? userProfile.bookmarks : [];
 
   const handleToggleLessonComplete = async (moduleId: string) => {
+    if (!userProfile) return;
     const exists = completedLessonIds.includes(moduleId);
     const next = exists
       ? completedLessonIds.filter((id) => id !== moduleId)
       : [...completedLessonIds, moduleId];
 
-    if (userProfile) {
-      setUserProfile({ ...userProfile, completedLessonIds: next });
-      await updateUserProgressFields(userProfile.uid, { completedLessonIds: next });
-    } else {
-      setGuestCompletedLessons(next);
-    }
+    setUserProfile({ ...userProfile, completedLessonIds: next });
+    await updateUserProgressFields(userProfile.uid, { completedLessonIds: next });
   };
 
   const handleToggleBookmark = async (moduleId: string) => {
+    if (!userProfile) return;
     const exists = bookmarks.includes(moduleId);
     const next = exists ? bookmarks.filter((id) => id !== moduleId) : [...bookmarks, moduleId];
 
-    if (userProfile) {
-      setUserProfile({ ...userProfile, bookmarks: next });
-      await updateUserProgressFields(userProfile.uid, { bookmarks: next });
-    } else {
-      setGuestBookmarks(next);
-    }
+    setUserProfile({ ...userProfile, bookmarks: next });
+    await updateUserProgressFields(userProfile.uid, { bookmarks: next });
   };
 
   const handleCompleteLab = async (labId: string) => {
-    if (completedLabIds.includes(labId)) return;
+    if (!userProfile || completedLabIds.includes(labId)) return;
     const next = [...completedLabIds, labId];
-    if (userProfile) {
-      setUserProfile({ ...userProfile, completedLabIds: next });
-      await updateUserProgressFields(userProfile.uid, { completedLabIds: next });
-    } else {
-      setGuestCompletedLabs(next);
-    }
+    setUserProfile({ ...userProfile, completedLabIds: next });
+    await updateUserProgressFields(userProfile.uid, { completedLabIds: next });
   };
 
   const handleAskAi = (
@@ -352,7 +481,24 @@ export default function App() {
         action: () => setActiveView('projects'),
       }));
 
-    return [...modMatches, ...labMatches, ...certMatches, ...projMatches];
+    const courseMatches = ALL_COURSE_LESSONS.filter(
+      (l) =>
+        l.title.toLowerCase().includes(q) ||
+        l.summary.toLowerCase().includes(q)
+    )
+      .slice(0, 3)
+      .map((l) => ({
+        kind: 'Prompt Course' as const,
+        id: l.id,
+        title: l.title,
+        subtitle: `Module ${l.moduleNumber} · Lesson ${l.moduleNumber}.${l.lessonNumber}`,
+        action: () => {
+          setCourseLessonRequest({ lessonId: l.id, nonce: Date.now() });
+          setActiveView('pb-course');
+        },
+      }));
+
+    return [...courseMatches, ...modMatches, ...labMatches, ...certMatches, ...projMatches];
   }, [searchQuery]);
 
   const activeModule = ALL_MODULES.find((m) => m.id === selectedModuleId) || ALL_MODULES[0];
@@ -368,6 +514,8 @@ export default function App() {
   ];
 
   const toolNavItems: { id: NavSection; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
+    { id: 'pb-course', label: 'Prompt Builder Course', icon: GraduationCap },
+    { id: 'pb-tutorial', label: 'Prompt Setup Guide', icon: Sparkles },
     { id: 'questions', label: 'Question Bank', icon: HelpCircle },
     { id: 'labs', label: 'Practical Labs', icon: Wrench },
     { id: 'playground', label: 'Playground', icon: Code2 },
@@ -383,6 +531,9 @@ export default function App() {
       : currentMeta.breadcrumb;
 
   const navigateTo = (section: NavSection) => {
+    if (section === 'pb-course') {
+      setCourseLessonRequest(null);
+    }
     setActiveView(section);
     setMobileMenuOpen(false);
   };
@@ -393,6 +544,26 @@ export default function App() {
         Loading Salesforce Academy...
       </div>
     );
+  }
+
+  if (!auth.currentUser || !auth.currentUser.emailVerified || !userProfile) {
+    return (
+      <LoginGate
+        onSignIn={handleSignIn}
+        signingIn={signingIn}
+        authError={authError}
+        onDismissError={() => setAuthError(null)}
+        pendingUserEmail={pendingAuthEmail}
+        onRetryProfileSync={handleRetryProfileSync}
+        onSignOutPending={handleSignOut}
+        darkMode={darkMode}
+        onToggleDarkMode={() => setDarkMode((d) => !d)}
+      />
+    );
+  }
+
+  if (userProfile.status === 'suspended') {
+    return <SuspendedAccountGate email={userProfile.email ?? ''} onSignOut={handleSignOut} />;
   }
 
   return (
@@ -522,46 +693,30 @@ export default function App() {
             </button>
           </div>
 
-          {userProfile ? (
-            <div className="rounded-xl bg-[#0F172A] dark:bg-slate-800 text-white p-3 space-y-2.5">
-              <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-lg bg-[#0176D3] flex items-center justify-center font-bold text-xs shrink-0">
-                  {userProfile.displayName.slice(0, 2).toUpperCase()}
-                </div>
-                <div className="min-w-0 flex-1">
-                  <div className="text-xs font-bold truncate">{userProfile.displayName}</div>
-                  {userProfile.email && (
-                    <div className="text-[11px] text-sky-300 truncate">{userProfile.email}</div>
-                  )}
-                  <div className="text-[11px] text-slate-300 capitalize truncate">
-                    {isPermanentSuperAdmin ? 'Permanent Super Admin' : userProfile.role.replace('_', ' ')} ·{' '}
-                    {userProfile.streakCount}d streak
-                  </div>
+          <div className="rounded-xl bg-[#0F172A] dark:bg-slate-800 text-white p-3 space-y-2.5">
+            <div className="flex items-center gap-2.5">
+              <div className="w-8 h-8 rounded-lg bg-[#0176D3] flex items-center justify-center font-bold text-xs shrink-0">
+                {(userProfile.displayName || 'SF').slice(0, 2).toUpperCase()}
+              </div>
+              <div className="min-w-0 flex-1">
+                <div className="text-xs font-bold truncate">{userProfile.displayName}</div>
+                {userProfile.email && (
+                  <div className="text-[11px] text-sky-300 truncate">{userProfile.email}</div>
+                )}
+                <div className="text-[11px] text-slate-300 capitalize truncate">
+                  {isPermanentSuperAdmin ? 'Permanent Super Admin' : userProfile.role.replace('_', ' ')} ·{' '}
+                  {userProfile.streakCount}d streak
                 </div>
               </div>
-              <button
-                onClick={handleSignOut}
-                className="w-full flex items-center justify-center gap-1.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-[11px] font-semibold transition-colors"
-              >
-                <LogOut className="w-3 h-3" />
-                Sign Out
-              </button>
             </div>
-          ) : (
-            <div className="rounded-xl bg-[#0F172A] dark:bg-slate-800 text-white p-3 space-y-2.5">
-              <div>
-                <div className="text-xs font-bold">Guest Learner</div>
-                <div className="text-[11px] text-slate-300">Sign in to save progress</div>
-              </div>
-              <button
-                onClick={handleSignIn}
-                className="w-full flex items-center justify-center gap-1.5 py-2 rounded-lg bg-[#0176D3] hover:bg-[#0165B8] text-xs font-semibold transition-colors"
-              >
-                <LogIn className="w-3.5 h-3.5" />
-                Sign In with Google
-              </button>
-            </div>
-          )}
+            <button
+              onClick={handleSignOut}
+              className="w-full flex items-center justify-center gap-1.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-[11px] font-semibold transition-colors"
+            >
+              <LogOut className="w-3 h-3" />
+              Sign Out
+            </button>
+          </div>
         </div>
       </aside>
 
@@ -571,34 +726,21 @@ export default function App() {
         {showRibbon && (
           <div className="bg-gradient-to-r from-[#EEF4FF] via-[#F5F7FF] to-[#EEF4FF] dark:from-slate-900 dark:via-slate-900 dark:to-slate-900 border-b border-slate-200 dark:border-slate-800 px-4 sm:px-8 py-2.5 flex items-center justify-between gap-4 text-xs">
             <div className="flex items-center gap-2 text-slate-700 dark:text-slate-200 flex-wrap">
-              {userProfile ? (
-                <>
-                  <span>
-                    {isPermanentSuperAdmin && userProfile.email ? (
-                      <>
-                        Permanent Super Admin: <strong>{userProfile.email}</strong> ·{' '}
-                      </>
-                    ) : null}
-                    Daily goal: <strong className="tabular-nums">{userProfile.dailyGoalMinutes} mins</strong> ·{' '}
-                    <strong className="tabular-nums">{completedLessonIds.length}</strong> of {ALL_MODULES.length} modules completed.
-                  </span>
-                  <button
-                    onClick={() => navigateTo(isStaff ? 'admin' : 'roadmap')}
-                    className="font-semibold text-[#0176D3] hover:underline"
-                  >
-                    {isStaff ? 'Open Admin Panel' : 'View Progress Roadmap'}
-                  </button>
-                </>
-              ) : (
-                <>
-                  <span>
-                    Explore all <strong>{ALL_MODULES.length} modules</strong>, <strong>7,300+ MCQs</strong>, and <strong>15 labs</strong>. Sign in to save certificates & submissions.
-                  </span>
-                  <button onClick={handleSignIn} className="font-semibold text-[#0176D3] hover:underline">
-                    Sign In Now
-                  </button>
-                </>
-              )}
+              <span>
+                {isPermanentSuperAdmin && userProfile.email ? (
+                  <>
+                    Permanent Super Admin: <strong>{userProfile.email}</strong> ·{' '}
+                  </>
+                ) : null}
+                Daily goal: <strong className="tabular-nums">{userProfile.dailyGoalMinutes} mins</strong> ·{' '}
+                <strong className="tabular-nums">{completedLessonIds.length}</strong> of {ALL_MODULES.length} modules completed.
+              </span>
+              <button
+                onClick={() => navigateTo(isStaff ? 'admin' : 'roadmap')}
+                className="font-semibold text-[#0176D3] hover:underline"
+              >
+                {isStaff ? 'Open Admin Panel' : 'View Progress Roadmap'}
+              </button>
             </div>
             <button
               onClick={() => setShowRibbon(false)}
@@ -774,6 +916,18 @@ export default function App() {
               user={userProfile}
               onAskAi={(prompt, code, mode) => handleAskAi(prompt, code, mode)}
             />
+          )}
+
+          {activeView === 'pb-course' && (
+            <PromptBuilderCourseView
+              userId={userProfile.uid}
+              initialLessonRequest={courseLessonRequest}
+              onAskAi={handleAskAi}
+            />
+          )}
+
+          {activeView === 'pb-tutorial' && (
+            <PromptBuilderTutorialView userId={userProfile.uid} onAskAi={handleAskAi} />
           )}
 
           {activeView === 'ai-tutor' && <AiTutorView initialRequest={aiRequest} />}

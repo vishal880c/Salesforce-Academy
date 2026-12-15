@@ -12,6 +12,7 @@ import {
   Sparkles,
   UserCheck,
 } from 'lucide-react';
+import { auth } from '../lib/firebase';
 
 interface ChatMessage {
   role: 'user' | 'assistant';
@@ -74,9 +75,16 @@ export const AiTutorView: React.FC<AiTutorViewProps> = ({ initialRequest }) => {
     setMessages(updatedHistory);
 
     try {
+      const idToken = await auth.currentUser?.getIdToken();
+      if (!idToken) {
+        throw new Error('Please sign in to use the AI Tutor.');
+      }
       const res = await fetch('/api/ai/tutor', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${idToken}`,
+        },
         body: JSON.stringify({
           mode: queryMode,
           prompt: queryPrompt,
@@ -128,9 +136,16 @@ export const AiTutorView: React.FC<AiTutorViewProps> = ({ initialRequest }) => {
     setGeneratingMcq(true);
     setError(null);
     try {
+      const idToken = await auth.currentUser?.getIdToken();
+      if (!idToken) {
+        throw new Error('Please sign in to generate practice questions.');
+      }
       const res = await fetch('/api/ai/generate-questions', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${idToken}`,
+        },
         body: JSON.stringify({
           topic: genTopic,
           difficulty: 'intermediate',

@@ -532,7 +532,7 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
                 Your Progress Roadmap ({overallPercent}% Complete)
               </h3>
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                5 career stages from Fundamentals to PD1 Certification — {completedCount} of {totalModules} modules completed
+                {TRACK_CATALOG.length} career stages from Fundamentals to PD1 & Prompt Builder AI — {completedCount} of {totalModules} modules completed
               </p>
             </div>
           </div>
@@ -547,7 +547,7 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
           )}
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-2.5">
           {TRACK_CATALOG.map((trk, idx) => {
             const trkMods = ALL_MODULES.filter((m) => m.trackId === trk.id);
             const done = trkMods.filter((m) => completedLessonIds.includes(m.id)).length;

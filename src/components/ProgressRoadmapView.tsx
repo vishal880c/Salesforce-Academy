@@ -54,6 +54,7 @@ export const ProgressRoadmapView: React.FC<ProgressRoadmapViewProps> = ({
     developer: false,
     lwc: false,
     advanced: false,
+    prompt_builder: false,
   });
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
 
@@ -99,6 +100,7 @@ export const ProgressRoadmapView: React.FC<ProgressRoadmapViewProps> = ({
       developer: open,
       lwc: open,
       advanced: open,
+      prompt_builder: open,
     });
   };
 
@@ -176,7 +178,7 @@ export const ProgressRoadmapView: React.FC<ProgressRoadmapViewProps> = ({
                 {completedCount} of {totalModules} Modules Completed
               </h2>
               <p className="text-xs text-slate-600 dark:text-slate-300 max-w-xl">
-                Track every stage from Salesforce Fundamentals to PD1 Certification. Click the circle next to any module to mark it done or jump directly into its lesson and quiz.
+                Track every stage from Salesforce Fundamentals to PD1 Certification and Prompt Builder / Agentforce AI. Click the circle next to any module to mark it done or jump directly into its lesson and quiz.
               </p>
               <div className="flex flex-wrap items-center gap-4 pt-1 text-xs text-slate-600 dark:text-slate-300 tabular-nums">
                 <span className="inline-flex items-center gap-1.5">
@@ -217,12 +219,12 @@ export const ProgressRoadmapView: React.FC<ProgressRoadmapViewProps> = ({
           </div>
         </div>
 
-        {/* 5-Stage Connected Career Pipeline */}
+        {/* Connected Career Pipeline */}
         <div className="mt-6 pt-5 border-t border-slate-100 dark:border-slate-800">
           <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-3">
-            5-Stage Career Journey (Click any stage to jump)
+            {TRACK_CATALOG.length}-Stage Career Journey (Click any stage to jump)
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3">
             {TRACK_CATALOG.map((trk, idx) => {
               const mods = ALL_MODULES.filter((m) => m.trackId === trk.id);
               const done = mods.filter((m) => completedLessonIds.includes(m.id)).length;

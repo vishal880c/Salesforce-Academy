@@ -439,7 +439,7 @@ export const ProjectsView: React.FC<ProjectsViewProps> = ({ user, onSubmitted })
       {/* 7 Guided Projects List */}
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-3 space-y-1">
         <div className="px-3 py-2 text-xs font-bold text-slate-900 dark:text-white border-b border-slate-100 dark:border-slate-800">
-          7 Real-World Capstone Projects
+          {GUIDED_PROJECTS.length} Real-World Capstone Projects
         </div>
         {GUIDED_PROJECTS.map((proj) => {
           const active = proj.id === selectedProj.id;

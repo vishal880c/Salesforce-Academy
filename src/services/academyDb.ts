@@ -51,13 +51,18 @@ export async function ensureUserProfile(firebaseUser: User): Promise<UserProfile
   try {
     const snap = await getDoc(userRef);
     const isSuperAdminEmail =
-      firebaseUser.emailVerified && isPermanentAdminEmail(firebaseUser.email);
+      Boolean(firebaseUser.emailVerified) && isPermanentAdminEmail(firebaseUser.email);
+    const safeDisplayName = (
+      firebaseUser.displayName?.trim() ||
+      firebaseUser.email?.split('@')[0]?.trim() ||
+      'Salesforce Learner'
+    ).slice(0, 120);
 
     if (!snap.exists()) {
       const initialRole: UserRole = isSuperAdminEmail ? 'super_admin' : 'student';
       const newProfile: UserProfile = {
         uid,
-        displayName: (firebaseUser.displayName || firebaseUser.email?.split('@')[0] || 'Salesforce Learner').slice(0, 120),
+        displayName: safeDisplayName,
         role: initialRole,
         status: 'active',
         streakCount: 1,
@@ -75,71 +80,98 @@ export async function ensureUserProfile(firebaseUser: User): Promise<UserProfile
         updatedAt: serverTimestamp(),
       });
 
-      if (firebaseUser.email) {
-        await setDoc(privateRef, {
-          uid,
-          email: firebaseUser.email.slice(0, 254),
-          updatedAt: serverTimestamp(),
-        });
+      if (firebaseUser.email && firebaseUser.email.trim().length >= 3) {
+        try {
+          await setDoc(privateRef, {
+            uid,
+            email: firebaseUser.email.trim().slice(0, 254),
+            updatedAt: serverTimestamp(),
+          });
+        } catch {
+          // Non-blocking: private PII mirror will be retried on next sign-in
+        }
       }
 
       if (isSuperAdminEmail) {
-        await setDoc(doc(db, 'admins', uid), {
-          uid,
-          role: 'super_admin',
-          createdAt: serverTimestamp(),
-        });
+        try {
+          const adminRef = doc(db, 'admins', uid);
+          const adminSnap = await getDoc(adminRef);
+          if (!adminSnap.exists()) {
+            await setDoc(adminRef, {
+              uid,
+              role: 'super_admin',
+              createdAt: serverTimestamp(),
+            });
+          }
+        } catch {
+          // Non-blocking: bootstrapped super admin email is also recognized in rules
+        }
       }
 
       return { ...newProfile, email: firebaseUser.email || undefined };
     }
 
-    const existing = snap.data() as UserProfile;
-    let effectiveRole: UserRole = existing.role;
-    let effectiveStatus: 'active' | 'suspended' = existing.status;
+    const existing = snap.data() as Partial<UserProfile>;
+    let effectiveRole: UserRole = existing.role || 'student';
+    let effectiveStatus: 'active' | 'suspended' = existing.status || 'active';
 
     // Permanently enforce Super Admin privileges and /admins marker for PERMANENT_ADMIN_EMAIL
     if (isSuperAdminEmail) {
-      if (existing.role !== 'super_admin' || existing.status !== 'active') {
-        await updateDoc(userRef, {
-          role: 'super_admin',
-          status: 'active',
-          updatedAt: serverTimestamp(),
-        });
-        effectiveRole = 'super_admin';
-        effectiveStatus = 'active';
+      if (effectiveRole !== 'super_admin' || effectiveStatus !== 'active') {
+        try {
+          await updateDoc(userRef, {
+            role: 'super_admin',
+            status: 'active',
+            updatedAt: serverTimestamp(),
+          });
+          effectiveRole = 'super_admin';
+          effectiveStatus = 'active';
+        } catch {
+          effectiveRole = 'super_admin';
+          effectiveStatus = 'active';
+        }
       }
 
-      const adminRef = doc(db, 'admins', uid);
-      const adminSnap = await getDoc(adminRef);
-      if (!adminSnap.exists()) {
-        await setDoc(adminRef, {
-          uid,
-          role: 'super_admin',
-          createdAt: serverTimestamp(),
-        });
+      try {
+        const adminRef = doc(db, 'admins', uid);
+        const adminSnap = await getDoc(adminRef);
+        if (!adminSnap.exists()) {
+          await setDoc(adminRef, {
+            uid,
+            role: 'super_admin',
+            createdAt: serverTimestamp(),
+          });
+        }
+      } catch {
+        // Non-blocking
       }
     }
 
-    // Update streak if returning on a new day
-    let nextStreak = existing.streakCount ?? 1;
+    // Update streak if returning on a new day (non-blocking so a schema hiccup never blocks login)
+    let nextStreak = typeof existing.streakCount === 'number' ? existing.streakCount : 1;
+    let nextActiveDate = existing.lastActiveDate || today;
     if (existing.lastActiveDate !== today) {
       const yesterday = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
       nextStreak = existing.lastActiveDate === yesterday ? nextStreak + 1 : 1;
-      await updateDoc(userRef, {
-        streakCount: nextStreak,
-        lastActiveDate: today,
-        updatedAt: serverTimestamp(),
-      });
+      try {
+        await updateDoc(userRef, {
+          streakCount: nextStreak,
+          lastActiveDate: today,
+          updatedAt: serverTimestamp(),
+        });
+        nextActiveDate = today;
+      } catch {
+        // Keep existing values if streak write fails
+      }
     }
 
     let email = firebaseUser.email || undefined;
     try {
       const privSnap = await getDoc(privateRef);
-      if (!privSnap.exists() && firebaseUser.email) {
+      if (!privSnap.exists() && firebaseUser.email && firebaseUser.email.trim().length >= 3) {
         await setDoc(privateRef, {
           uid,
-          email: firebaseUser.email.slice(0, 254),
+          email: firebaseUser.email.trim().slice(0, 254),
           updatedAt: serverTimestamp(),
         });
       } else if (privSnap.exists()) {
@@ -150,11 +182,21 @@ export async function ensureUserProfile(firebaseUser: User): Promise<UserProfile
     }
 
     return {
-      ...existing,
+      uid: existing.uid || uid,
+      displayName: existing.displayName?.trim() || safeDisplayName,
       role: effectiveRole,
       status: effectiveStatus,
       streakCount: nextStreak,
-      lastActiveDate: today,
+      lastActiveDate: nextActiveDate,
+      dailyGoalMinutes: typeof existing.dailyGoalMinutes === 'number' ? existing.dailyGoalMinutes : 45,
+      enrolledCourseIds: Array.isArray(existing.enrolledCourseIds)
+        ? existing.enrolledCourseIds
+        : ['fundamentals', 'administrator'],
+      completedLessonIds: Array.isArray(existing.completedLessonIds)
+        ? existing.completedLessonIds
+        : [],
+      completedLabIds: Array.isArray(existing.completedLabIds) ? existing.completedLabIds : [],
+      bookmarks: Array.isArray(existing.bookmarks) ? existing.bookmarks : [],
       email,
     };
   } catch (error) {

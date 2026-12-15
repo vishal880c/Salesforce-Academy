@@ -4162,5 +4162,828 @@ export const ModuleDiagram: React.FC<ModuleDiagramProps> = ({ moduleId }) => {
     );
   }
 
+  // 48. Prompt Builder Introduction & Template Lifecycle (1-2)
+  if (moduleId === 'pb-intro-ai') {
+    return (
+      <div className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-900/70 p-4 sm:p-5 space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <span className="text-xs font-bold uppercase tracking-wider text-[#0176D3]">
+            Diagram 48 · Prompt Builder Architecture, Versioning &amp; vs Agentforce
+          </span>
+          <span className="text-[11px] text-slate-500 dark:text-slate-400">
+            CRM Grounding → Einstein Trust Layer → LLM → Reusable Prompt Templates
+          </span>
+        </div>
+
+        <svg viewBox="0 0 840 330" className="w-full h-auto" role="img" aria-label="Prompt Builder Architecture and Versioning Diagram">
+          {/* Top Pipeline */}
+          <rect x="16" y="14" width="180" height="86" rx="10" fill="#EFF6FF" stroke="#0176D3" strokeWidth="1.5" />
+          <text x="106" y="36" fill="#0176D3" fontSize="10" fontWeight="700" textAnchor="middle">1. CRM INVOKER</text>
+          <text x="106" y="54" fill="#0B2241" fontSize="8.8" textAnchor="middle">Sales Rep · Flow · Apex</text>
+          <text x="106" y="70" fill="#475569" fontSize="8.2" textAnchor="middle">Dynamic Form / Email Composer</text>
+          <text x="106" y="86" fill="#0176D3" fontSize="8.2" fontWeight="600" textAnchor="middle">Passes Record / Text Inputs</text>
+
+          <line x1="196" y1="57" x2="220" y2="57" stroke="#0176D3" strokeWidth="2" />
+          <polygon points="218,52 227,57 218,62" fill="#0176D3" />
+
+          <rect x="228" y="14" width="190" height="86" rx="10" fill="#F5F3FF" stroke="#7C3AED" strokeWidth="1.5" />
+          <text x="323" y="36" fill="#5B21B6" fontSize="10" fontWeight="700" textAnchor="middle">2. PROMPT TEMPLATE</text>
+          <text x="323" y="54" fill="#0B2241" fontSize="8.8" textAnchor="middle">Instructions + Merge Fields</text>
+          <text x="323" y="70" fill="#475569" fontSize="8.2" textAnchor="middle">{'{!$Input:...}'} + Flow / Apex</text>
+          <text x="323" y="86" fill="#7C3AED" fontSize="8.2" fontWeight="600" textAnchor="middle">Active Version Only (v2)</text>
+
+          <line x1="418" y1="57" x2="442" y2="57" stroke="#059669" strokeWidth="2" />
+          <polygon points="440,52 449,57 440,62" fill="#059669" />
+
+          <rect x="450" y="14" width="184" height="86" rx="10" fill="#ECFDF5" stroke="#059669" strokeWidth="1.5" />
+          <text x="542" y="36" fill="#065F46" fontSize="10" fontWeight="700" textAnchor="middle">3. TRUST LAYER</text>
+          <text x="542" y="54" fill="#0B2241" fontSize="8.8" textAnchor="middle">FLS Check + PII Masking</text>
+          <text x="542" y="70" fill="#475569" fontSize="8.2" textAnchor="middle">Zero Data Retention Gateway</text>
+          <text x="542" y="86" fill="#059669" fontSize="8.2" fontWeight="600" textAnchor="middle">Toxicity Score + Demask</text>
+
+          <line x1="634" y1="57" x2="658" y2="57" stroke="#D97706" strokeWidth="2" />
+          <polygon points="656,52 665,57 656,62" fill="#D97706" />
+
+          <rect x="666" y="14" width="158" height="86" rx="10" fill="#FFFBEB" stroke="#D97706" strokeWidth="1.5" />
+          <text x="745" y="36" fill="#92400E" fontSize="10" fontWeight="700" textAnchor="middle">4. LLM &amp; OUTPUT</text>
+          <text x="745" y="54" fill="#0B2241" fontSize="8.8" textAnchor="middle">OpenAI / Anthropic / BYO</text>
+          <text x="745" y="70" fill="#475569" fontSize="8.2" textAnchor="middle">Grounded Email / Field / JSON</text>
+          <text x="745" y="86" fill="#92400E" fontSize="8.2" fontWeight="600" textAnchor="middle">Human Review or Flow Save</text>
+
+          {/* Left Bottom: Prompt Builder vs Agentforce */}
+          <rect x="16" y="120" width="400" height="194" rx="12" fill="#FFFFFF" stroke="#0176D3" strokeWidth="1.5" />
+          <rect x="16" y="120" width="400" height="32" rx="12" fill="#0B2241" />
+          <text x="216" y="140" fill="#FFFFFF" fontSize="10" fontWeight="700" textAnchor="middle">
+            PROMPT BUILDER vs AGENTFORCE (COPILOT)
+          </text>
+          <text x="32" y="172" fill="#0176D3" fontSize="9.2" fontWeight="700">Prompt Builder (Content Engine)</text>
+          <text x="32" y="189" fill="#334155" fontSize="8.4">• Designs single-purpose reusable Prompt Templates</text>
+          <text x="32" y="205" fill="#334155" fontSize="8.4">• Triggered by Email UI, Field button, Flow, Apex, or Agent</text>
+          <text x="32" y="221" fill="#334155" fontSize="8.4">• Standard (locked base) vs Custom (built from scratch)</text>
+
+          <line x1="32" y1="234" x2="398" y2="234" stroke="#E2E8F0" strokeWidth="1" />
+          <text x="32" y="253" fill="#5B21B6" fontSize="9.2" fontWeight="700">Agentforce (Autonomous Agent)</text>
+          <text x="32" y="270" fill="#334155" fontSize="8.4">• Atlas Reasoning Engine orchestrates multi-turn chat</text>
+          <text x="32" y="286" fill="#334155" fontSize="8.4">• Picks Topics &amp; chains Flows, Apex, and Prompt Actions</text>
+          <text x="32" y="302" fill="#059669" fontSize="8.4" fontWeight="600">• Rule: Prompt Templates power Agentforce Actions!</text>
+
+          {/* Right Bottom: Versioning Lifecycle */}
+          <rect x="430" y="120" width="394" height="194" rx="12" fill="#FFFFFF" stroke="#7C3AED" strokeWidth="1.5" />
+          <rect x="430" y="120" width="394" height="32" rx="12" fill="#5B21B6" />
+          <text x="627" y="140" fill="#FFFFFF" fontSize="10" fontWeight="700" textAnchor="middle">
+            TEMPLATE VERSIONING &amp; ACTIVATION RULE
+          </text>
+
+          <rect x="448" y="168" width="108" height="58" rx="8" fill="#F1F5F9" stroke="#94A3B8" />
+          <text x="502" y="189" fill="#475569" fontSize="9.5" fontWeight="700" textAnchor="middle">Version 1</text>
+          <text x="502" y="206" fill="#64748B" fontSize="8.3" textAnchor="middle">Status: Inactive</text>
+          <text x="502" y="219" fill="#64748B" fontSize="7.8" textAnchor="middle">(Archived History)</text>
+
+          <line x1="556" y1="197" x2="576" y2="197" stroke="#64748B" strokeWidth="1.8" />
+          <polygon points="574,193 581,197 574,201" fill="#64748B" />
+
+          <rect x="582" y="168" width="112" height="58" rx="8" fill="#ECFDF5" stroke="#059669" strokeWidth="2" />
+          <text x="638" y="189" fill="#065F46" fontSize="9.5" fontWeight="700" textAnchor="middle">Version 2</text>
+          <text x="638" y="206" fill="#059669" fontSize="8.3" fontWeight="700" textAnchor="middle">Status: ACTIVE</text>
+          <text x="638" y="219" fill="#047857" fontSize="7.8" textAnchor="middle">(Live in UI &amp; Flow)</text>
+
+          <line x1="694" y1="197" x2="714" y2="197" stroke="#64748B" strokeWidth="1.8" />
+          <polygon points="712,193 719,197 712,201" fill="#64748B" />
+
+          <rect x="720" y="168" width="88" height="58" rx="8" fill="#FFFBEB" stroke="#F59E0B" />
+          <text x="764" y="189" fill="#92400E" fontSize="9.5" fontWeight="700" textAnchor="middle">Draft v3</text>
+          <text x="764" y="206" fill="#B45309" fontSize="8.3" textAnchor="middle">Preview Only</text>
+          <text x="764" y="219" fill="#78350F" fontSize="7.8" textAnchor="middle">(Safe Tuning)</text>
+
+          <text x="448" y="254" fill="#0B2241" fontSize="8.5" fontWeight="700">Key Rules:</text>
+          <text x="448" y="271" fill="#334155" fontSize="8.3">• Only ONE version can be Active per Prompt Template at a time.</text>
+          <text x="448" y="287" fill="#334155" fontSize="8.3">• Activating v3 automatically deactivates v2 with zero downtime.</text>
+          <text x="448" y="303" fill="#334155" fontSize="8.3">• Deactivating blocks new UI/Flow/Apex invocations immediately.</text>
+        </svg>
+      </div>
+    );
+  }
+
+  // 49. 5 Prompt Template Types & Builder Components (3-4)
+  if (moduleId === 'pb-template-types-components') {
+    return (
+      <div className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-900/70 p-4 sm:p-5 space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <span className="text-xs font-bold uppercase tracking-wider text-[#0176D3]">
+            Diagram 49 · Five Prompt Template Types &amp; Builder Workspace Anatomy
+          </span>
+          <span className="text-[11px] text-slate-500 dark:text-slate-400">
+            Sales Email · Field Generation · Record Summary · Flex · Service Reply
+          </span>
+        </div>
+
+        <svg viewBox="0 0 840 340" className="w-full h-auto" role="img" aria-label="Prompt Template Types and Builder Components Diagram">
+          {/* 5 Template Type Cards */}
+          <rect x="16" y="14" width="154" height="122" rx="10" fill="#EFF6FF" stroke="#0176D3" strokeWidth="1.5" />
+          <rect x="16" y="14" width="154" height="28" rx="10" fill="#0176D3" />
+          <text x="93" y="32" fill="#FFFFFF" fontSize="9.5" fontWeight="700" textAnchor="middle">1. Sales Email</text>
+          <text x="26" y="58" fill="#0B2241" fontSize="8.2" fontWeight="700">Inputs:</text>
+          <text x="26" y="72" fill="#334155" fontSize="8">Contact / Lead + Related</text>
+          <text x="26" y="92" fill="#0176D3" fontSize="8.2" fontWeight="700">Where it runs:</text>
+          <text x="26" y="106" fill="#334155" fontSize="8">Email Composer (&quot;Draft</text>
+          <text x="26" y="119" fill="#334155" fontSize="8">with Einstein&quot;) + Flows</text>
+
+          <rect x="179" y="14" width="154" height="122" rx="10" fill="#ECFDF5" stroke="#059669" strokeWidth="1.5" />
+          <rect x="179" y="14" width="154" height="28" rx="10" fill="#059669" />
+          <text x="256" y="32" fill="#FFFFFF" fontSize="9.5" fontWeight="700" textAnchor="middle">2. Field Generation</text>
+          <text x="189" y="58" fill="#0B2241" fontSize="8.2" fontWeight="700">Inputs:</text>
+          <text x="189" y="72" fill="#334155" fontSize="8">1 Target Object + Field</text>
+          <text x="189" y="92" fill="#065F46" fontSize="8.2" fontWeight="700">Where it runs:</text>
+          <text x="189" y="106" fill="#334155" fontSize="8">Lightning Record Page</text>
+          <text x="189" y="119" fill="#334155" fontSize="8">(Dynamic Forms Sparkle)</text>
+
+          <rect x="342" y="14" width="154" height="122" rx="10" fill="#FFFBEB" stroke="#D97706" strokeWidth="1.5" />
+          <rect x="342" y="14" width="154" height="28" rx="10" fill="#D97706" />
+          <text x="419" y="32" fill="#FFFFFF" fontSize="9.5" fontWeight="700" textAnchor="middle">3. Record Summary</text>
+          <text x="352" y="58" fill="#0B2241" fontSize="8.2" fontWeight="700">Inputs:</text>
+          <text x="352" y="72" fill="#334155" fontSize="8">CRM Record to digest</text>
+          <text x="352" y="92" fill="#92400E" fontSize="8.2" fontWeight="700">Where it runs:</text>
+          <text x="352" y="106" fill="#334155" fontSize="8">Agentforce Summaries,</text>
+          <text x="352" y="119" fill="#334155" fontSize="8">Flows &amp; Record Digests</text>
+
+          <rect x="505" y="14" width="156" height="122" rx="10" fill="#F5F3FF" stroke="#7C3AED" strokeWidth="1.8" />
+          <rect x="505" y="14" width="156" height="28" rx="10" fill="#7C3AED" />
+          <text x="583" y="32" fill="#FFFFFF" fontSize="9.5" fontWeight="700" textAnchor="middle">4. Flex (Multi-Input)</text>
+          <text x="515" y="58" fill="#0B2241" fontSize="8.2" fontWeight="700">Inputs:</text>
+          <text x="515" y="72" fill="#334155" fontSize="8">Up to 5 Objects / Free Text</text>
+          <text x="515" y="92" fill="#5B21B6" fontSize="8.2" fontWeight="700">Where it runs:</text>
+          <text x="515" y="106" fill="#334155" fontSize="8">Flow, Apex ConnectApi,</text>
+          <text x="515" y="119" fill="#334155" fontSize="8">REST API, Agent Actions</text>
+
+          <rect x="670" y="14" width="154" height="122" rx="10" fill="#F0FDFA" stroke="#0F766E" strokeWidth="1.5" />
+          <rect x="670" y="14" width="154" height="28" rx="10" fill="#0F766E" />
+          <text x="747" y="32" fill="#FFFFFF" fontSize="9.5" fontWeight="700" textAnchor="middle">5. Service Reply</text>
+          <text x="680" y="58" fill="#0B2241" fontSize="8.2" fontWeight="700">Inputs:</text>
+          <text x="680" y="72" fill="#334155" fontSize="8">Case / Messaging + KB</text>
+          <text x="680" y="92" fill="#0F766E" fontSize="8.2" fontWeight="700">Where it runs:</text>
+          <text x="680" y="106" fill="#334155" fontSize="8">Service Console Replies</text>
+          <text x="680" y="119" fill="#334155" fontSize="8">(Email / Chat Grounding)</text>
+
+          {/* Bottom Builder Anatomy */}
+          <rect x="16" y="154" width="808" height="172" rx="12" fill="#FFFFFF" stroke="#CBD5E1" strokeWidth="1.5" />
+          <rect x="16" y="154" width="808" height="30" rx="12" fill="#0B2241" />
+          <text x="420" y="173" fill="#FFFFFF" fontSize="10" fontWeight="700" textAnchor="middle">
+            PROMPT BUILDER WORKSPACE COMPONENTS
+          </text>
+
+          <rect x="32" y="196" width="250" height="114" rx="8" fill="#EFF6FF" stroke="#93C5FD" />
+          <text x="44" y="214" fill="#0176D3" fontSize="9" fontWeight="700">Prompt Instructions &amp; Context</text>
+          <text x="44" y="232" fill="#334155" fontSize="8.2">• Role, Task &amp; Formatting Rules</text>
+          <text x="44" y="248" fill="#334155" fontSize="8.2">• Output Format (Text / HTML / JSON)</text>
+          <text x="44" y="264" fill="#334155" fontSize="8.2">• Merge Fields: {'{!$Input:Opp.StageName}'}</text>
+          <text x="44" y="280" fill="#334155" fontSize="8.2">• Related List: {'{!$RelatedList:...}'}</text>
+          <text x="44" y="296" fill="#0176D3" fontSize="8.2" fontWeight="600">• Match HTML/Plain Text to Target Field</text>
+
+          <rect x="296" y="196" width="248" height="114" rx="8" fill="#F5F3FF" stroke="#C4B5FD" />
+          <text x="308" y="214" fill="#5B21B6" fontSize="9" fontWeight="700">Resource Picker &amp; Model Config</text>
+          <text x="308" y="232" fill="#334155" fontSize="8.2">• Insert Input Object &amp; Parent Fields (&gt;)</text>
+          <text x="308" y="248" fill="#334155" fontSize="8.2">• Bind Flow / Apex / Data 360 DMOs</text>
+          <text x="308" y="264" fill="#334155" fontSize="8.2">• Select LLM (Standard vs BYO-LLM)</text>
+          <text x="308" y="280" fill="#334155" fontSize="8.2">• Configure Input Resources (max 5 Flex)</text>
+          <text x="308" y="296" fill="#5B21B6" fontSize="8.2" fontWeight="600">• No manual typos—always use Picker</text>
+
+          <rect x="558" y="196" width="250" height="114" rx="8" fill="#ECFDF5" stroke="#6EE7B7" />
+          <text x="570" y="214" fill="#065F46" fontSize="9" fontWeight="700">Preview &amp; Response Inspector</text>
+          <text x="570" y="232" fill="#334155" fontSize="8.2">• Pick Real Sample Records</text>
+          <text x="570" y="248" fill="#334155" fontSize="8.2">• Tab 1: Resolved Prompt (exact text)</text>
+          <text x="570" y="264" fill="#334155" fontSize="8.2">• Tab 2: Generated Response (LLM)</text>
+          <text x="570" y="280" fill="#334155" fontSize="8.2">• Save New Version &amp; Activate Live</text>
+          <text x="570" y="296" fill="#059669" fontSize="8.2" fontWeight="600">• Compare v1 vs v2 Before Go-Live</text>
+        </svg>
+      </div>
+    );
+  }
+
+  // 50. Grounding Sources, Merge Fields & Resource Picker (5-6)
+  if (moduleId === 'pb-grounding-merge-fields') {
+    return (
+      <div className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-900/70 p-4 sm:p-5 space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <span className="text-xs font-bold uppercase tracking-wider text-[#0176D3]">
+            Diagram 50 · Grounding Sources, Merge Fields &amp; Null-Safe Resource Resolution
+          </span>
+          <span className="text-[11px] text-slate-500 dark:text-slate-400">
+            CRM Objects · Related Lists · Flows · Apex · Data 360 · Files → Resolved Prompt
+          </span>
+        </div>
+
+        <svg viewBox="0 0 840 340" className="w-full h-auto" role="img" aria-label="Grounding and Merge Fields Architecture Diagram">
+          {/* Left Column: 6 Grounding Sources */}
+          <rect x="16" y="14" width="275" height="44" rx="8" fill="#EFF6FF" stroke="#0176D3" strokeWidth="1.4" />
+          <text x="28" y="33" fill="#0176D3" fontSize="9.2" fontWeight="700">1. CRM Record &amp; Parent Merge Fields</text>
+          <text x="28" y="48" fill="#334155" fontSize="8">Account, Contact, Lead, Opp, Case ({'{!$Input:...}'})</text>
+
+          <rect x="16" y="66" width="275" height="44" rx="8" fill="#EFF6FF" stroke="#0176D3" strokeWidth="1.4" />
+          <text x="28" y="85" fill="#0176D3" fontSize="9.2" fontWeight="700">2. Related Lists &amp; Formula Fields</text>
+          <text x="28" y="100" fill="#334155" fontSize="8">OppLineItems, CaseComments + Pre-computed Math</text>
+
+          <rect x="16" y="118" width="275" height="44" rx="8" fill="#ECFDF5" stroke="#059669" strokeWidth="1.4" />
+          <text x="28" y="137" fill="#065F46" fontSize="9.2" fontWeight="700">3. Template-Triggered Prompt Flows</text>
+          <text x="28" y="152" fill="#334155" fontSize="8">Filtered Get Records + Loops ({'{!$Flow:...}'})</text>
+
+          <rect x="16" y="170" width="275" height="44" rx="8" fill="#F5F3FF" stroke="#7C3AED" strokeWidth="1.4" />
+          <text x="28" y="189" fill="#5B21B6" fontSize="9.2" fontWeight="700">4. Invocable Apex Grounding</text>
+          <text x="28" y="204" fill="#334155" fontSize="8">WITH USER_MODE SOQL Aggregates → Prompt String</text>
+
+          <rect x="16" y="222" width="275" height="44" rx="8" fill="#FFFBEB" stroke="#D97706" strokeWidth="1.4" />
+          <text x="28" y="241" fill="#92400E" fontSize="9.2" fontWeight="700">5. Data 360 (DMOs &amp; RAG Search Index)</text>
+          <text x="28" y="256" fill="#334155" fontSize="8">Unified Profiles, Insights &amp; Unstructured PDFs</text>
+
+          <rect x="16" y="274" width="275" height="44" rx="8" fill="#F0FDFA" stroke="#0F766E" strokeWidth="1.4" />
+          <text x="28" y="293" fill="#0F766E" fontSize="9.2" fontWeight="700">6. Uploaded Files &amp; System Vars</text>
+          <text x="28" y="308" fill="#334155" fontSize="8">{'{!$User.Name}'}, {'{!$Organization.Name}'}, PDFs</text>
+
+          {/* Arrows into Resource Picker */}
+          <line x1="291" y1="166" x2="338" y2="166" stroke="#0176D3" strokeWidth="2.5" />
+          <polygon points="336,160 347,166 336,172" fill="#0176D3" />
+
+          {/* Center Box: User-Context Security & Null Guard */}
+          <rect x="348" y="34" width="212" height="264" rx="12" fill="#0B2241" />
+          <text x="454" y="60" fill="#93C5FD" fontSize="10" fontWeight="700" textAnchor="middle">
+            RUNTIME RESOLUTION
+          </text>
+          <text x="454" y="76" fill="#E2E8F0" fontSize="8.3" textAnchor="middle">
+            (Inside Salesforce Before LLM)
+          </text>
+
+          <rect x="364" y="92" width="180" height="58" rx="8" fill="#1E3A8A" />
+          <text x="454" y="112" fill="#FFFFFF" fontSize="8.8" fontWeight="700" textAnchor="middle">User Sharing &amp; FLS Gate</text>
+          <text x="454" y="128" fill="#CBD5E1" fontSize="8" textAnchor="middle">Checks OWD, Role &amp; FLS</text>
+          <text x="454" y="141" fill="#93C5FD" fontSize="7.8" textAnchor="middle">Hidden fields never injected!</text>
+
+          <rect x="364" y="160" width="180" height="58" rx="8" fill="#1E3A8A" />
+          <text x="454" y="180" fill="#FFFFFF" fontSize="8.8" fontWeight="700" textAnchor="middle">Dynamic Token Expansion</text>
+          <text x="454" y="196" fill="#CBD5E1" fontSize="8" textAnchor="middle">{'{!$Input:Opp.Amount}'} → $125,000</text>
+          <text x="454" y="209" fill="#93C5FD" fontSize="7.8" textAnchor="middle">{'{!$Flow:...}'} → Product List</text>
+
+          <rect x="364" y="228" width="180" height="56" rx="8" fill="#065F46" />
+          <text x="454" y="248" fill="#FFFFFF" fontSize="8.8" fontWeight="700" textAnchor="middle">Null / Missing Value Guard</text>
+          <text x="454" y="264" fill="#D1FAE5" fontSize="7.9" textAnchor="middle">Blank fields → Safe fallback</text>
+          <text x="454" y="276" fill="#6EE7B7" fontSize="7.8" textAnchor="middle">&quot;Do not invent missing data&quot;</text>
+
+          {/* Arrow to Resolved Prompt */}
+          <line x1="560" y1="166" x2="594" y2="166" stroke="#059669" strokeWidth="2.5" />
+          <polygon points="592,160 603,166 592,172" fill="#059669" />
+
+          {/* Right Box: Grounded Output Example */}
+          <rect x="604" y="34" width="220" height="264" rx="12" fill="#FFFFFF" stroke="#059669" strokeWidth="1.8" />
+          <rect x="604" y="34" width="220" height="32" rx="12" fill="#059669" />
+          <text x="714" y="54" fill="#FFFFFF" fontSize="9.8" fontWeight="700" textAnchor="middle">
+            GROUNDED SALES EMAIL
+          </text>
+          <text x="618" y="86" fill="#0B2241" fontSize="8.6" fontWeight="700">Resolved Values:</text>
+          <text x="618" y="104" fill="#334155" fontSize="8.2">• Contact: Priya Nair</text>
+          <text x="618" y="120" fill="#334155" fontSize="8.2">• Account: Acme BioTech</text>
+          <text x="618" y="136" fill="#334155" fontSize="8.2">• Opp Amount: $125,000</text>
+          <text x="618" y="152" fill="#334155" fontSize="8.2">• Opp Stage: Proposal</text>
+          <line x1="618" y1="166" x2="810" y2="166" stroke="#E2E8F0" />
+          <text x="618" y="186" fill="#065F46" fontSize="8.6" fontWeight="700">Generated Email:</text>
+          <text x="618" y="204" fill="#334155" fontSize="8">&quot;Hi Priya, following up on</text>
+          <text x="618" y="218" fill="#334155" fontSize="8">Acme BioTech&apos;s $125,000</text>
+          <text x="618" y="232" fill="#334155" fontSize="8">proposal currently in Proposal</text>
+          <text x="618" y="246" fill="#334155" fontSize="8">stage. Let&apos;s confirm next</text>
+          <text x="618" y="260" fill="#334155" fontSize="8">steps on Tuesday...&quot;</text>
+          <text x="618" y="284" fill="#059669" fontSize="8" fontWeight="700">✓ 100% Fact-Anchored</text>
+        </svg>
+      </div>
+    );
+  }
+
+  // 51. Einstein Trust Layer End-to-End Security Flow (7)
+  if (moduleId === 'pb-trust-layer-security') {
+    return (
+      <div className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-900/70 p-4 sm:p-5 space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <span className="text-xs font-bold uppercase tracking-wider text-[#0176D3]">
+            Diagram 51 · Einstein Trust Layer Security Pipeline (Masking, Zero Data Retention &amp; Toxicity)
+          </span>
+          <span className="text-[11px] text-slate-500 dark:text-slate-400">
+            Outbound Protection → Zero-Retention LLM → Inbound Safety &amp; Audit
+          </span>
+        </div>
+
+        <svg viewBox="0 0 840 340" className="w-full h-auto" role="img" aria-label="Einstein Trust Layer Pipeline Diagram">
+          {/* Salesforce Boundary Box */}
+          <rect x="16" y="12" width="548" height="316" rx="14" fill="#F8FAFC" stroke="#0176D3" strokeWidth="1.8" strokeDasharray="6 4" />
+          <text x="32" y="34" fill="#0176D3" fontSize="10" fontWeight="700">
+            SALESFORCE TRUST BOUNDARY (YOUR ORG &amp; EINSTEIN TRUST LAYER)
+          </text>
+
+          {/* Step 1: Secure Grounding */}
+          <rect x="32" y="48" width="154" height="84" rx="10" fill="#EFF6FF" stroke="#0176D3" strokeWidth="1.5" />
+          <text x="109" y="69" fill="#0176D3" fontSize="9.2" fontWeight="700" textAnchor="middle">1. Secure Grounding</text>
+          <text x="109" y="86" fill="#0B2241" fontSize="8" textAnchor="middle">Enforces OWD, Role &amp; FLS</text>
+          <text x="109" y="101" fill="#334155" fontSize="8" textAnchor="middle">Priya · 415-555-0199</text>
+          <text x="109" y="116" fill="#0176D3" fontSize="7.8" fontWeight="600" textAnchor="middle">+ Prompt Defense tags</text>
+
+          <line x1="186" y1="90" x2="210" y2="90" stroke="#0176D3" strokeWidth="2" />
+          <polygon points="208,85 217,90 208,95" fill="#0176D3" />
+
+          {/* Step 2: Data Masking */}
+          <rect x="218" y="48" width="164" height="84" rx="10" fill="#FEF3C7" stroke="#D97706" strokeWidth="1.6" />
+          <text x="300" y="69" fill="#92400E" fontSize="9.2" fontWeight="700" textAnchor="middle">2. Dynamic Data Masking</text>
+          <text x="300" y="86" fill="#0B2241" fontSize="8" textAnchor="middle">Strips PII before exit:</text>
+          <text x="300" y="101" fill="#B45309" fontSize="8" fontWeight="700" textAnchor="middle">&lt;PERSON_0&gt; &lt;PHONE_0&gt;</text>
+          <text x="300" y="116" fill="#78350F" fontSize="7.8" textAnchor="middle">SSN / Email / Card masked</text>
+
+          <line x1="382" y1="90" x2="406" y2="90" stroke="#D97706" strokeWidth="2" />
+          <polygon points="404,85 413,90 404,95" fill="#D97706" />
+
+          {/* Step 3: Secure Gateway */}
+          <rect x="414" y="48" width="134" height="84" rx="10" fill="#0B2241" />
+          <text x="481" y="70" fill="#93C5FD" fontSize="9.2" fontWeight="700" textAnchor="middle">3. LLM Gateway</text>
+          <text x="481" y="88" fill="#FFFFFF" fontSize="8" textAnchor="middle">Encrypted TLS Tunnel</text>
+          <text x="481" y="104" fill="#6EE7B7" fontSize="8" fontWeight="700" textAnchor="middle">Zero Data Retention</text>
+          <text x="481" y="119" fill="#CBD5E1" fontSize="7.6" textAnchor="middle">No training on your data</text>
+
+          {/* Outbound arrow to LLM */}
+          <line x1="548" y1="90" x2="594" y2="90" stroke="#059669" strokeWidth="2.4" />
+          <polygon points="592,85 602,90 592,95" fill="#059669" />
+          <text x="576" y="80" fill="#065F46" fontSize="7.5" fontWeight="700" textAnchor="middle">Masked</text>
+
+          {/* External LLM Box */}
+          <rect x="604" y="40" width="220" height="262" rx="14" fill="#F5F3FF" stroke="#7C3AED" strokeWidth="1.8" />
+          <text x="714" y="66" fill="#5B21B6" fontSize="10" fontWeight="700" textAnchor="middle">
+            EXTERNAL / HOSTED LLM
+          </text>
+          <text x="714" y="84" fill="#475569" fontSize="8.3" textAnchor="middle">(OpenAI / Anthropic / Bedrock)</text>
+          <rect x="622" y="102" width="184" height="80" rx="8" fill="#FFFFFF" stroke="#C4B5FD" />
+          <text x="714" y="122" fill="#0B2241" fontSize="8.5" fontWeight="700" textAnchor="middle">Stateless Inference Only</text>
+          <text x="714" y="139" fill="#475569" fontSize="8" textAnchor="middle">Sees: &lt;PERSON_0&gt; &lt;PHONE_0&gt;</text>
+          <text x="714" y="155" fill="#059669" fontSize="8" fontWeight="700" textAnchor="middle">0 Bytes Retained Afterward</text>
+          <text x="714" y="170" fill="#059669" fontSize="8" fontWeight="700" textAnchor="middle">0 Model Training Allowed</text>
+
+          <rect x="622" y="198" width="184" height="84" rx="8" fill="#ECFDF5" stroke="#10B981" />
+          <text x="714" y="218" fill="#065F46" fontSize="8.6" fontWeight="700" textAnchor="middle">Responsible AI Shield</text>
+          <text x="714" y="235" fill="#334155" fontSize="7.9" textAnchor="middle">• Hallucination controls</text>
+          <text x="714" y="250" fill="#334155" fontSize="7.9" textAnchor="middle">• Human-in-the-loop review</text>
+          <text x="714" y="265" fill="#334155" fontSize="7.9" textAnchor="middle">• Grounded fact verification</text>
+
+          {/* Return arrow from LLM to Step 4 */}
+          <line x1="604" y1="226" x2="558" y2="226" stroke="#7C3AED" strokeWidth="2.4" />
+          <polygon points="560,221 550,226 560,231" fill="#7C3AED" />
+          <text x="576" y="216" fill="#5B21B6" fontSize="7.5" fontWeight="700" textAnchor="middle">Response</text>
+
+          {/* Step 4: Toxicity Detection */}
+          <rect x="380" y="182" width="168" height="88" rx="10" fill="#FEF2F2" stroke="#EF4444" strokeWidth="1.5" />
+          <text x="464" y="203" fill="#991B1B" fontSize="9.2" fontWeight="700" textAnchor="middle">4. Toxicity Detection</text>
+          <text x="464" y="220" fill="#334155" fontSize="8" textAnchor="middle">Scores safety categories</text>
+          <text x="464" y="235" fill="#334155" fontSize="8" textAnchor="middle">(Hate, Violence, Profanity)</text>
+          <text x="464" y="252" fill="#B91C1C" fontSize="7.8" fontWeight="700" textAnchor="middle">Flags / Blocks unsafe output</text>
+
+          <line x1="380" y1="226" x2="356" y2="226" stroke="#EF4444" strokeWidth="2" />
+          <polygon points="358,221 349,226 358,231" fill="#EF4444" />
+
+          {/* Step 5: Demasking */}
+          <rect x="206" y="182" width="142" height="88" rx="10" fill="#ECFDF5" stroke="#059669" strokeWidth="1.5" />
+          <text x="277" y="203" fill="#065F46" fontSize="9.2" fontWeight="700" textAnchor="middle">5. Demasking</text>
+          <text x="277" y="220" fill="#334155" fontSize="8" textAnchor="middle">Restores real values</text>
+          <text x="277" y="235" fill="#059669" fontSize="8" fontWeight="700" textAnchor="middle">&lt;PERSON_0&gt; → Priya</text>
+          <text x="277" y="252" fill="#334155" fontSize="7.8" textAnchor="middle">inside Salesforce only</text>
+
+          <line x1="206" y1="226" x2="184" y2="226" stroke="#059669" strokeWidth="2" />
+          <polygon points="186,221 177,226 186,231" fill="#059669" />
+
+          {/* Step 6: Audit & User */}
+          <rect x="32" y="182" width="144" height="88" rx="10" fill="#EFF6FF" stroke="#0176D3" strokeWidth="1.5" />
+          <text x="104" y="203" fill="#0176D3" fontSize="9.2" fontWeight="700" textAnchor="middle">6. Audit &amp; CRM UI</text>
+          <text x="104" y="220" fill="#334155" fontSize="8" textAnchor="middle">Logs Audit + Thumbs Feedback</text>
+          <text x="104" y="235" fill="#334155" fontSize="8" textAnchor="middle">in Salesforce Data Cloud</text>
+          <text x="104" y="252" fill="#0176D3" fontSize="7.8" fontWeight="700" textAnchor="middle">Delivered to Rep / Flow</text>
+
+          <text x="290" y="312" fill="#475569" fontSize="8.3" fontWeight="600" textAnchor="middle">
+            Every Prompt Builder, Flow, Apex, and Agentforce LLM call automatically traverses all 6 Trust Layer stages.
+          </text>
+        </svg>
+      </div>
+    );
+  }
+
+  // 52. Prompt Engineering Structure & Techniques (8)
+  if (moduleId === 'pb-prompt-engineering') {
+    return (
+      <div className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-900/70 p-4 sm:p-5 space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <span className="text-xs font-bold uppercase tracking-wider text-[#0176D3]">
+            Diagram 52 · Prompt Engineering Blueprint (Role, Context, Few-Shot, CoT &amp; Guardrails)
+          </span>
+          <span className="text-[11px] text-slate-500 dark:text-slate-400">
+            Zero-Shot vs Few-Shot vs Chain-of-Thought · Negative Instructions
+          </span>
+        </div>
+
+        <svg viewBox="0 0 840 325" className="w-full h-auto" role="img" aria-label="Prompt Engineering Techniques Diagram">
+          {/* Top 4 Prompt Building Blocks */}
+          <rect x="16" y="14" width="192" height="122" rx="10" fill="#EFF6FF" stroke="#0176D3" strokeWidth="1.5" />
+          <text x="112" y="34" fill="#0176D3" fontSize="9.5" fontWeight="700" textAnchor="middle">1. ROLE &amp; PERSONA</text>
+          <text x="28" y="54" fill="#0B2241" fontSize="8.2">&quot;You are a professional</text>
+          <text x="28" y="69" fill="#0B2241" fontSize="8.2">Salesforce sales assistant.&quot;</text>
+          <text x="28" y="94" fill="#475569" fontSize="8">Sets domain expertise,</text>
+          <text x="28" y="108" fill="#475569" fontSize="8">vocabulary &amp; perspective.</text>
+
+          <rect x="221" y="14" width="192" height="122" rx="10" fill="#ECFDF5" stroke="#059669" strokeWidth="1.5" />
+          <text x="317" y="34" fill="#065F46" fontSize="9.5" fontWeight="700" textAnchor="middle">2. CONTEXT &amp; TASK</text>
+          <text x="233" y="54" fill="#0B2241" fontSize="8.2">Contact: {'{!Contact.Name}'}</text>
+          <text x="233" y="69" fill="#0B2241" fontSize="8.2">Company: {'{!Account.Name}'}</text>
+          <text x="233" y="94" fill="#047857" fontSize="8">Task: Generate personalized</text>
+          <text x="233" y="108" fill="#047857" fontSize="8">email with clear subject.</text>
+
+          <rect x="426" y="14" width="192" height="122" rx="10" fill="#F5F3FF" stroke="#7C3AED" strokeWidth="1.5" />
+          <text x="522" y="34" fill="#5B21B6" fontSize="9.5" fontWeight="700" textAnchor="middle">3. STYLE &amp; LENGTH</text>
+          <text x="438" y="54" fill="#0B2241" fontSize="8.2">• Tone: Professional, warm</text>
+          <text x="438" y="69" fill="#0B2241" fontSize="8.2">• Cap: Under 100 words</text>
+          <text x="438" y="94" fill="#5B21B6" fontSize="8">• Format: Subject + 2 short</text>
+          <text x="438" y="108" fill="#5B21B6" fontSize="8">paragraphs (or strict JSON).</text>
+
+          <rect x="631" y="14" width="193" height="122" rx="10" fill="#FEF2F2" stroke="#EF4444" strokeWidth="1.5" />
+          <text x="727" y="34" fill="#991B1B" fontSize="9.5" fontWeight="700" textAnchor="middle">4. NEGATIVE GUARDRAILS</text>
+          <text x="643" y="54" fill="#0B2241" fontSize="8.2">• Do NOT invent customer info</text>
+          <text x="643" y="69" fill="#0B2241" fontSize="8.2">• Do NOT promise discounts</text>
+          <text x="643" y="94" fill="#B91C1C" fontSize="8">• Stops hallucinations &amp; gives</text>
+          <text x="643" y="108" fill="#B91C1C" fontSize="8">safe fallback on blank fields.</text>
+
+          {/* Bottom Comparison: Zero-Shot vs Few-Shot vs Chain-of-Thought */}
+          <rect x="16" y="154" width="260" height="154" rx="12" fill="#FFFFFF" stroke="#0176D3" strokeWidth="1.5" />
+          <rect x="16" y="154" width="260" height="30" rx="12" fill="#0176D3" />
+          <text x="146" y="173" fill="#FFFFFF" fontSize="9.5" fontWeight="700" textAnchor="middle">ZERO-SHOT PROMPTING</text>
+          <text x="28" y="204" fill="#0B2241" fontSize="8.5" fontWeight="700">Instructions ONLY (0 examples)</text>
+          <text x="28" y="224" fill="#334155" fontSize="8.1">• Fastest to write, minimal tokens</text>
+          <text x="28" y="242" fill="#334155" fontSize="8.1">• Great for general emails &amp; summaries</text>
+          <text x="28" y="260" fill="#475569" fontSize="8.1">• Example: &quot;Summarize Case in 3 bullets&quot;</text>
+          <text x="28" y="286" fill="#0176D3" fontSize="8" fontWeight="700">Risk: Tone/JSON may vary slightly</text>
+
+          <rect x="290" y="154" width="260" height="154" rx="12" fill="#FFFFFF" stroke="#059669" strokeWidth="1.5" />
+          <rect x="290" y="154" width="260" height="30" rx="12" fill="#059669" />
+          <text x="420" y="173" fill="#FFFFFF" fontSize="9.5" fontWeight="700" textAnchor="middle">FEW-SHOT PROMPTING</text>
+          <text x="302" y="204" fill="#0B2241" fontSize="8.5" fontWeight="700">2–4 Input → Ideal Output Examples</text>
+          <text x="302" y="224" fill="#334155" fontSize="8.1">• Locks brand voice &amp; exact schema</text>
+          <text x="302" y="242" fill="#334155" fontSize="8.1">• Dramatically boosts triage accuracy</text>
+          <text x="302" y="260" fill="#475569" fontSize="8.1">• Example: Input A → Category: Billing</text>
+          <text x="302" y="286" fill="#059669" fontSize="8" fontWeight="700">Best fix when LLM ignores formatting</text>
+
+          <rect x="564" y="154" width="260" height="154" rx="12" fill="#FFFFFF" stroke="#7C3AED" strokeWidth="1.5" />
+          <rect x="564" y="154" width="260" height="30" rx="12" fill="#7C3AED" />
+          <text x="694" y="173" fill="#FFFFFF" fontSize="9.5" fontWeight="700" textAnchor="middle">CHAIN-OF-THOUGHT (CoT)</text>
+          <text x="576" y="204" fill="#0B2241" fontSize="8.5" fontWeight="700">Step-by-Step Reasoning Directives</text>
+          <text x="576" y="224" fill="#334155" fontSize="8.1">• &quot;Step 1: Check SLA. Step 2: Check Tier&quot;</text>
+          <text x="576" y="242" fill="#334155" fontSize="8.1">• Reduces logic &amp; multi-rule errors</text>
+          <text x="576" y="260" fill="#475569" fontSize="8.1">• Essential for escalation &amp; risk scoring</text>
+          <text x="576" y="286" fill="#5B21B6" fontSize="8" fontWeight="700">Pair with strict final output delimiter</text>
+        </svg>
+      </div>
+    );
+  }
+
+  // 53. 13-Step Creation, Preview Debugging & Template Management (9-11)
+  if (moduleId === 'pb-practical-testing-mgmt') {
+    return (
+      <div className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-900/70 p-4 sm:p-5 space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <span className="text-xs font-bold uppercase tracking-wider text-[#0176D3]">
+            Diagram 53 · 13-Step Creation, Resolved-Prompt Debugging &amp; Template Governance
+          </span>
+          <span className="text-[11px] text-slate-500 dark:text-slate-400">
+            Setup Wizard → Preview Inspector → Versioning &amp; Permission Sets
+          </span>
+        </div>
+
+        <svg viewBox="0 0 840 335" className="w-full h-auto" role="img" aria-label="Prompt Template Creation Testing and Management Diagram">
+          {/* Top 13-Step Bar */}
+          <rect x="16" y="12" width="808" height="96" rx="12" fill="#0B2241" />
+          <text x="32" y="34" fill="#93C5FD" fontSize="9.8" fontWeight="700">
+            COMPLETE 13-STEP CREATION FLOW IN SALESFORCE SETUP
+          </text>
+
+          <rect x="30" y="46" width="186" height="48" rx="7" fill="#1E3A8A" />
+          <text x="123" y="64" fill="#FFFFFF" fontSize="8.5" fontWeight="700" textAnchor="middle">1-6. Setup &amp; Shell</text>
+          <text x="123" y="80" fill="#CBD5E1" fontSize="7.6" textAnchor="middle">Setup → Prompt Builder → New → Type → Object</text>
+
+          <line x1="216" y1="70" x2="228" y2="70" stroke="#93C5FD" strokeWidth="1.8" />
+
+          <rect x="228" y="46" width="190" height="48" rx="7" fill="#1E3A8A" />
+          <text x="323" y="64" fill="#FFFFFF" fontSize="8.5" fontWeight="700" textAnchor="middle">7-9. Author &amp; Model</text>
+          <text x="323" y="80" fill="#CBD5E1" fontSize="7.6" textAnchor="middle">Instructions + Merge Fields + LLM Config</text>
+
+          <line x1="418" y1="70" x2="430" y2="70" stroke="#93C5FD" strokeWidth="1.8" />
+
+          <rect x="430" y="46" width="190" height="48" rx="7" fill="#0F766E" />
+          <text x="525" y="64" fill="#FFFFFF" fontSize="8.5" fontWeight="700" textAnchor="middle">10-11. Preview &amp; Test</text>
+          <text x="525" y="80" fill="#CCFBF1" fontSize="7.6" textAnchor="middle">Sample Records → Resolved &amp; Response</text>
+
+          <line x1="620" y1="70" x2="632" y2="70" stroke="#6EE7B7" strokeWidth="1.8" />
+
+          <rect x="632" y="46" width="176" height="48" rx="7" fill="#059669" />
+          <text x="720" y="64" fill="#FFFFFF" fontSize="8.5" fontWeight="700" textAnchor="middle">12-13. Save &amp; Activate</text>
+          <text x="720" y="80" fill="#ECFDF5" fontSize="7.6" textAnchor="middle">Save Draft → Activate Live Version</text>
+
+          {/* Left Card: Debugging Decision Tree */}
+          <rect x="16" y="124" width="400" height="196" rx="12" fill="#FFFFFF" stroke="#D97706" strokeWidth="1.5" />
+          <rect x="16" y="124" width="400" height="30" rx="12" fill="#D97706" />
+          <text x="216" y="143" fill="#FFFFFF" fontSize="9.8" fontWeight="700" textAnchor="middle">
+            TESTING &amp; DEBUGGING DIAGNOSTIC SPLIT
+          </text>
+          <text x="32" y="174" fill="#92400E" fontSize="8.8" fontWeight="700">Step A: Inspect RESOLVED PROMPT Tab First</text>
+          <text x="32" y="191" fill="#334155" fontSize="8.1">• Are merge fields blank? → Check Record data, FLS, or Flow logic</text>
+          <text x="32" y="207" fill="#334155" fontSize="8.1">• Wrong parent value? → Fix Resource Picker path (`&gt;`)</text>
+          <line x1="32" y1="220" x2="398" y2="220" stroke="#FDE68A" />
+          <text x="32" y="240" fill="#0176D3" fontSize="8.8" fontWeight="700">Step B: Inspect GENERATED RESPONSE Tab Second</text>
+          <text x="32" y="257" fill="#334155" fontSize="8.1">• Wrong tone / too long? → Tighten numbered instructions + Few-Shot</text>
+          <text x="32" y="273" fill="#334155" fontSize="8.1">• Test 3 records (rich, sparse/null, edge case) &amp; output languages</text>
+          <text x="32" y="294" fill="#059669" fontSize="8.1" fontWeight="700">Compare v1 vs v2 side-by-side before clicking Activate!</text>
+
+          {/* Right Card: Governance & Permissions */}
+          <rect x="430" y="124" width="394" height="196" rx="12" fill="#FFFFFF" stroke="#7C3AED" strokeWidth="1.5" />
+          <rect x="430" y="124" width="394" height="30" rx="12" fill="#5B21B6" />
+          <text x="627" y="143" fill="#FFFFFF" fontSize="9.8" fontWeight="700" textAnchor="middle">
+            MANAGEMENT, REFERENCES &amp; PERMISSIONS
+          </text>
+          <text x="446" y="174" fill="#5B21B6" fontSize="8.8" fontWeight="700">Permission Sets (Least Privilege):</text>
+          <text x="446" y="191" fill="#334155" fontSize="8.1">• Prompt Template Manager → Build, edit, version &amp; activate</text>
+          <text x="446" y="207" fill="#334155" fontSize="8.1">• Prompt Template User → Run active prompts in CRM UI / Flows</text>
+          <line x1="446" y1="220" x2="806" y2="220" stroke="#DDD6FE" />
+          <text x="446" y="240" fill="#0B2241" fontSize="8.8" fontWeight="700">Lifecycle Governance Checks:</text>
+          <text x="446" y="257" fill="#334155" fontSize="8.1">• Check Template References (Flows/Pages/Agents) before Deactivating</text>
+          <text x="446" y="273" fill="#334155" fontSize="8.1">• Standard templates: Save as New Version to customize safely</text>
+          <text x="446" y="294" fill="#5B21B6" fontSize="8.1" fontWeight="700">• Swap LLM models per version without touching Flow or Apex code!</text>
+        </svg>
+      </div>
+    );
+  }
+
+  // 54. Flow & Apex Integration (12-13)
+  if (moduleId === 'pb-flow-apex-integration') {
+    return (
+      <div className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-900/70 p-4 sm:p-5 space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <span className="text-xs font-bold uppercase tracking-wider text-[#0176D3]">
+            Diagram 54 · Flow Prompt Actions &amp; Apex ConnectApi / Invocable Integration
+          </span>
+          <span className="text-[11px] text-slate-500 dark:text-slate-400">
+            Screen / Async Flow Automation + ConnectApi.EinsteinLLM + @InvocableMethod Grounding
+          </span>
+        </div>
+
+        <svg viewBox="0 0 840 335" className="w-full h-auto" role="img" aria-label="Flow and Apex Prompt Builder Integration Diagram">
+          {/* Top Lane: Flow Integration */}
+          <rect x="16" y="14" width="808" height="136" rx="12" fill="#EFF6FF" stroke="#0176D3" strokeWidth="1.5" />
+          <text x="32" y="36" fill="#0176D3" fontSize="10" fontWeight="700">
+            PATTERN A · CALLING PROMPT TEMPLATES FROM FLOW BUILDER (LOW-CODE)
+          </text>
+
+          <rect x="32" y="48" width="166" height="72" rx="8" fill="#FFFFFF" stroke="#0176D3" />
+          <text x="115" y="70" fill="#0B2241" fontSize="9" fontWeight="700" textAnchor="middle">1. Trigger / Screen</text>
+          <text x="115" y="87" fill="#475569" fontSize="7.9" textAnchor="middle">Case Closed (Async Path)</text>
+          <text x="115" y="102" fill="#475569" fontSize="7.9" textAnchor="middle">or Rep Screen Form</text>
+
+          <line x1="198" y1="84" x2="224" y2="84" stroke="#0176D3" strokeWidth="2" />
+          <polygon points="222,79 231,84 222,89" fill="#0176D3" />
+
+          <rect x="232" y="48" width="194" height="72" rx="8" fill="#0B2241" />
+          <text x="329" y="70" fill="#93C5FD" fontSize="9" fontWeight="700" textAnchor="middle">2. Prompt Template Action</text>
+          <text x="329" y="87" fill="#FFFFFF" fontSize="7.9" textAnchor="middle">Pass {'{!$Record}'} / Text Vars</text>
+          <text x="329" y="102" fill="#6EE7B7" fontSize="7.9" textAnchor="middle">Returns promptResponse</text>
+
+          <line x1="426" y1="84" x2="452" y2="84" stroke="#059669" strokeWidth="2" />
+          <polygon points="450,79 459,84 450,89" fill="#059669" />
+
+          <rect x="460" y="48" width="168" height="72" rx="8" fill="#ECFDF5" stroke="#059669" />
+          <text x="544" y="70" fill="#065F46" fontSize="9" fontWeight="700" textAnchor="middle">3. Update Record / UI</text>
+          <text x="544" y="87" fill="#334155" fontSize="7.9" textAnchor="middle">Save Case.AI_Summary__c</text>
+          <text x="544" y="102" fill="#334155" fontSize="7.9" textAnchor="middle">or show on Review Screen</text>
+
+          <line x1="390" y1="120" x2="652" y2="120" stroke="#EF4444" strokeWidth="1.5" strokeDasharray="4 3" />
+          <rect x="644" y="48" width="164" height="72" rx="8" fill="#FEF2F2" stroke="#EF4444" />
+          <text x="726" y="70" fill="#991B1B" fontSize="9" fontWeight="700" textAnchor="middle">Fault Path Guard</text>
+          <text x="726" y="87" fill="#7F1D1D" fontSize="7.9" textAnchor="middle">Log {'{!$Flow.FaultMessage}'}</text>
+          <text x="726" y="102" fill="#7F1D1D" fontSize="7.9" textAnchor="middle">Never block CRM save!</text>
+
+          {/* Bottom Lane: Dual Apex Patterns */}
+          <rect x="16" y="168" width="396" height="152" rx="12" fill="#F5F3FF" stroke="#7C3AED" strokeWidth="1.5" />
+          <text x="32" y="191" fill="#5B21B6" fontSize="9.8" fontWeight="700">
+            PATTERN B · APEX → PROMPT (ConnectApi.EinsteinLLM)
+          </text>
+          <text x="32" y="213" fill="#0B2241" fontSize="8.3">1. Wrap Record Id: WrappedValue = {'{ \'id\' => oppId }'}</text>
+          <text x="32" y="232" fill="#0B2241" fontSize="8.3">2. Key Prefix: &apos;Input:targetDeal&apos; in inputParams Map</text>
+          <text x="32" y="251" fill="#0B2241" fontSize="8.3">3. Call generateMessagesForPromptTemplate(apiName, input)</text>
+          <text x="32" y="270" fill="#0B2241" fontSize="8.3">4. Read output.generations[0].text for LWC / Batch / REST</text>
+          <text x="32" y="298" fill="#5B21B6" fontSize="8" fontWeight="700">Use when LWC, Queueable, or Batch Apex needs AI output</text>
+
+          <rect x="428" y="168" width="396" height="152" rx="12" fill="#FFFBEB" stroke="#D97706" strokeWidth="1.5" />
+          <text x="444" y="191" fill="#92400E" fontSize="9.8" fontWeight="700">
+            PATTERN C · PROMPT → APEX (@InvocableMethod Grounding)
+          </text>
+          <text x="444" y="213" fill="#0B2241" fontSize="8.3">1. Prompt Builder calls Apex Resource ({'{!$Apex:...}'})</text>
+          <text x="444" y="232" fill="#0B2241" fontSize="8.3">2. @InvocableMethod matches template CapabilityType</text>
+          <text x="444" y="251" fill="#0B2241" fontSize="8.3">3. Queries SOQL WITH USER_MODE (enforces sharing/FLS)</text>
+          <text x="444" y="270" fill="#0B2241" fontSize="8.3">4. Returns List&lt;Response&gt; with field named &apos;Prompt&apos;</text>
+          <text x="444" y="298" fill="#92400E" fontSize="8" fontWeight="700">Use when Flow cannot express complex joins or aggregates</text>
+        </svg>
+      </div>
+    );
+  }
+
+  // 55. Agentforce & Advanced Prompt Builder (14-15)
+  if (moduleId === 'pb-agentforce-advanced') {
+    return (
+      <div className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-900/70 p-4 sm:p-5 space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <span className="text-xs font-bold uppercase tracking-wider text-[#0176D3]">
+            Diagram 55 · Agentforce Atlas Reasoning + Prompt Actions &amp; Advanced Capabilities
+          </span>
+          <span className="text-[11px] text-slate-500 dark:text-slate-400">
+            Topics · Agent Actions · Structured JSON / Lightning Types · Batch &amp; REST API
+          </span>
+        </div>
+
+        <svg viewBox="0 0 840 340" className="w-full h-auto" role="img" aria-label="Agentforce and Advanced Prompt Builder Architecture Diagram">
+          {/* Top Agentforce Loop */}
+          <rect x="16" y="12" width="808" height="148" rx="12" fill="#0B2241" />
+          <text x="32" y="34" fill="#93C5FD" fontSize="10" fontWeight="700">
+            AGENTFORCE ATLAS REASONING ENGINE LOOP (USING PROMPT TEMPLATES AS ACTIONS)
+          </text>
+
+          <rect x="30" y="48" width="144" height="92" rx="9" fill="#1E3A8A" />
+          <text x="102" y="69" fill="#FFFFFF" fontSize="9" fontWeight="700" textAnchor="middle">1. User Request</text>
+          <text x="102" y="88" fill="#CBD5E1" fontSize="7.9" textAnchor="middle">&quot;Give me warranty brief</text>
+          <text x="102" y="102" fill="#CBD5E1" fontSize="7.9" textAnchor="middle">for Acme in Spanish&quot;</text>
+          <text x="102" y="122" fill="#93C5FD" fontSize="7.7" textAnchor="middle">Channel: Chat / CRM</text>
+
+          <line x1="174" y1="94" x2="196" y2="94" stroke="#93C5FD" strokeWidth="2" />
+          <polygon points="194,89 203,94 194,99" fill="#93C5FD" />
+
+          <rect x="204" y="48" width="152" height="92" rx="9" fill="#5B21B6" />
+          <text x="280" y="69" fill="#FFFFFF" fontSize="9" fontWeight="700" textAnchor="middle">2. Select Topic</text>
+          <text x="280" y="88" fill="#EDE9FE" fontSize="7.9" textAnchor="middle">Atlas matches Topic:</text>
+          <text x="280" y="102" fill="#FFFFFF" fontSize="8.2" fontWeight="700" textAnchor="middle">Warranty_Claims</text>
+          <text x="280" y="122" fill="#DDD6FE" fontSize="7.6" textAnchor="middle">Reads Topic Instructions</text>
+
+          <line x1="356" y1="94" x2="378" y2="94" stroke="#C4B5FD" strokeWidth="2" />
+          <polygon points="376,89 385,94 376,99" fill="#C4B5FD" />
+
+          <rect x="386" y="48" width="194" height="92" rx="9" fill="#0F766E" />
+          <text x="483" y="69" fill="#FFFFFF" fontSize="9" fontWeight="700" textAnchor="middle">3. Execute Prompt Action</text>
+          <text x="483" y="88" fill="#CCFBF1" fontSize="7.9" textAnchor="middle">Invokes Flex Prompt Template</text>
+          <text x="483" y="102" fill="#FFFFFF" fontSize="7.9" textAnchor="middle">+ CRM + Data 360 PDF RAG</text>
+          <text x="483" y="122" fill="#99F6E4" fontSize="7.6" textAnchor="middle">Passes Trust Layer checks</text>
+
+          <line x1="580" y1="94" x2="602" y2="94" stroke="#6EE7B7" strokeWidth="2" />
+          <polygon points="600,89 609,94 600,99" fill="#6EE7B7" />
+
+          <rect x="610" y="48" width="198" height="92" rx="9" fill="#059669" />
+          <text x="709" y="69" fill="#FFFFFF" fontSize="9" fontWeight="700" textAnchor="middle">4. Lightning Type Output</text>
+          <text x="709" y="88" fill="#ECFDF5" fontSize="7.9" textAnchor="middle">Structured JSON rendered</text>
+          <text x="709" y="102" fill="#FFFFFF" fontSize="8" fontWeight="700" textAnchor="middle">as Interactive LWC Card</text>
+          <text x="709" y="122" fill="#D1FAE5" fontSize="7.6" textAnchor="middle">Verified in Agent Plan Trace</text>
+
+          {/* Bottom 4 Advanced Capability Cards */}
+          <rect x="16" y="176" width="192" height="148" rx="10" fill="#EFF6FF" stroke="#0176D3" strokeWidth="1.5" />
+          <text x="28" y="198" fill="#0176D3" fontSize="9.2" fontWeight="700">Structured Output +</text>
+          <text x="28" y="212" fill="#0176D3" fontSize="9.2" fontWeight="700">Lightning Types</text>
+          <text x="28" y="232" fill="#334155" fontSize="8">• Output strict JSON schema</text>
+          <text x="28" y="248" fill="#334155" fontSize="8">• Map to LWC Lightning Types</text>
+          <text x="28" y="264" fill="#334155" fontSize="8">• Multi-input Flex (up to 5)</text>
+          <text x="28" y="286" fill="#0176D3" fontSize="7.9" fontWeight="700">Interactive UI cards in Chat</text>
+
+          <rect x="221" y="176" width="192" height="148" rx="10" fill="#F5F3FF" stroke="#7C3AED" strokeWidth="1.5" />
+          <text x="233" y="198" fill="#5B21B6" fontSize="9.2" fontWeight="700">Models, BYO-LLM &amp;</text>
+          <text x="233" y="212" fill="#5B21B6" fontSize="9.2" fontWeight="700">Multilingual Output</text>
+          <text x="233" y="232" fill="#334155" fontSize="8">• Standard vs Custom BYO-LLM</text>
+          <text x="233" y="248" fill="#334155" fontSize="8">• Tune per template version</text>
+          <text x="233" y="264" fill="#334155" fontSize="8">• Respond in Preferred Lang</text>
+          <text x="233" y="286" fill="#5B21B6" fontSize="7.9" fontWeight="700">Global scale without rewrites</text>
+
+          <rect x="426" y="176" width="192" height="148" rx="10" fill="#ECFDF5" stroke="#059669" strokeWidth="1.5" />
+          <text x="438" y="198" fill="#065F46" fontSize="9.2" fontWeight="700">File Grounding &amp;</text>
+          <text x="438" y="212" fill="#065F46" fontSize="9.2" fontWeight="700">Data 360 Search RAG</text>
+          <text x="438" y="232" fill="#334155" fontSize="8">• Ground on PDFs &amp; Manuals</text>
+          <text x="438" y="248" fill="#334155" fontSize="8">• Vector Search Retrievers</text>
+          <text x="438" y="264" fill="#334155" fontSize="8">• Citations from Knowledge</text>
+          <text x="438" y="286" fill="#059669" fontSize="7.9" fontWeight="700">Accurate unstructured answers</text>
+
+          <rect x="631" y="176" width="193" height="148" rx="10" fill="#FFFBEB" stroke="#D97706" strokeWidth="1.5" />
+          <text x="643" y="198" fill="#92400E" fontSize="9.2" fontWeight="700">Batch Processing &amp;</text>
+          <text x="643" y="212" fill="#92400E" fontSize="9.2" fontWeight="700">Connect REST API</text>
+          <text x="643" y="232" fill="#334155" fontSize="8">• Scheduled Flow / Batch Apex</text>
+          <text x="643" y="248" fill="#334155" fontSize="8">• Small batch scope (10–25)</text>
+          <text x="643" y="264" fill="#334155" fontSize="8">• POST /einstein/prompt-templates</text>
+          <text x="643" y="286" fill="#92400E" fontSize="7.9" fontWeight="700">External MuleSoft / App sync</text>
+        </svg>
+      </div>
+    );
+  }
+
+  if (moduleId === 'pb-real-world-projects') {
+    return (
+      <div className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-900/70 p-4 sm:p-5 space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <span className="text-xs font-bold uppercase tracking-wider text-[#4F46E5]">
+            Diagram 56 · 5 Real-World Prompt Builder &amp; Agentforce Project Architectures
+          </span>
+          <span className="text-[11px] text-slate-500 dark:text-slate-400">
+            Field Gen · Sales Email · Flow Lead Qual · Case + Knowledge Agentforce · Flex Recommendations
+          </span>
+        </div>
+
+        <svg viewBox="0 0 840 340" className="w-full h-auto" role="img" aria-label="5 Real-World Prompt Builder Projects Architecture Diagram">
+          {/* Top Progression Banner */}
+          <rect x="16" y="12" width="808" height="44" rx="10" fill="#0B2241" />
+          <text x="32" y="38" fill="#93C5FD" fontSize="10" fontWeight="700">
+            REAL-WORLD AI PORTFOLIO: BEGINNER (UI/EMAIL) → INTERMEDIATE (FLOW/AGENTFORCE) → ADVANCED (MULTI-INPUT FLEX)
+          </text>
+
+          {/* Project 1 */}
+          <rect x="16" y="70" width="152" height="252" rx="10" fill="#EFF6FF" stroke="#0176D3" strokeWidth="1.5" />
+          <rect x="16" y="70" width="152" height="36" rx="10" fill="#0176D3" />
+          <text x="92" y="86" fill="#FFFFFF" fontSize="9.2" fontWeight="700" textAnchor="middle">Project 1 (Beginner)</text>
+          <text x="92" y="100" fill="#DBEAFE" fontSize="8.5" fontWeight="600" textAnchor="middle">AI Case Summary</text>
+          <text x="26" y="126" fill="#1E3A8A" fontSize="8.3" fontWeight="700">Template Type:</text>
+          <text x="26" y="140" fill="#334155" fontSize="8">Field Generation</text>
+          <text x="26" y="162" fill="#1E3A8A" fontSize="8.3" fontWeight="700">Grounding:</text>
+          <text x="26" y="176" fill="#334155" fontSize="8">Case Subject, Priority,</text>
+          <text x="26" y="190" fill="#334155" fontSize="8">Description &amp; Comments</text>
+          <text x="26" y="212" fill="#1E3A8A" fontSize="8.3" fontWeight="700">Delivery:</text>
+          <text x="26" y="226" fill="#334155" fontSize="8">Dynamic Forms field</text>
+          <text x="26" y="240" fill="#334155" fontSize="8">Case.AI_Case_Summary__c</text>
+          <rect x="26" y="264" width="132" height="44" rx="6" fill="#FFFFFF" stroke="#93C5FD" />
+          <text x="92" y="283" fill="#0176D3" fontSize="8" fontWeight="700" textAnchor="middle">1-Click Sparkle</text>
+          <text x="92" y="298" fill="#475569" fontSize="7.6" textAnchor="middle">on Case Record Page</text>
+
+          {/* Project 2 */}
+          <rect x="180" y="70" width="152" height="252" rx="10" fill="#F0FDF4" stroke="#059669" strokeWidth="1.5" />
+          <rect x="180" y="70" width="152" height="36" rx="10" fill="#059669" />
+          <text x="256" y="86" fill="#FFFFFF" fontSize="9.2" fontWeight="700" textAnchor="middle">Project 2 (Beginner)</text>
+          <text x="256" y="100" fill="#D1FAE5" fontSize="8.5" fontWeight="600" textAnchor="middle">AI Email Generator</text>
+          <text x="190" y="126" fill="#065F46" fontSize="8.3" fontWeight="700">Template Type:</text>
+          <text x="190" y="140" fill="#334155" fontSize="8">Sales Email</text>
+          <text x="190" y="162" fill="#065F46" fontSize="8.3" fontWeight="700">Grounding:</text>
+          <text x="190" y="176" fill="#334155" fontSize="8">Contact (Recipient) +</text>
+          <text x="190" y="190" fill="#334155" fontSize="8">Account / Opportunity</text>
+          <text x="190" y="212" fill="#065F46" fontSize="8.3" fontWeight="700">Delivery:</text>
+          <text x="190" y="226" fill="#334155" fontSize="8">Salesforce Email</text>
+          <text x="190" y="240" fill="#334155" fontSize="8">Composer Draft with AI</text>
+          <rect x="190" y="264" width="132" height="44" rx="6" fill="#FFFFFF" stroke="#6EE7B7" />
+          <text x="256" y="283" fill="#059669" fontSize="8" fontWeight="700" textAnchor="middle">Personalized Pitch</text>
+          <text x="256" y="298" fill="#475569" fontSize="7.6" textAnchor="middle">CRM-Grounded Outreach</text>
+
+          {/* Project 3 */}
+          <rect x="344" y="70" width="152" height="252" rx="10" fill="#FFFBEB" stroke="#D97706" strokeWidth="1.5" />
+          <rect x="344" y="70" width="152" height="36" rx="10" fill="#D97706" />
+          <text x="420" y="86" fill="#FFFFFF" fontSize="9.2" fontWeight="700" textAnchor="middle">Project 3 (Interm.)</text>
+          <text x="420" y="100" fill="#FEF3C7" fontSize="8.5" fontWeight="600" textAnchor="middle">AI Lead Qualification</text>
+          <text x="354" y="126" fill="#92400E" fontSize="8.3" fontWeight="700">Template Type:</text>
+          <text x="354" y="140" fill="#334155" fontSize="8">Flex (Input: Lead)</text>
+          <text x="354" y="162" fill="#92400E" fontSize="8.3" fontWeight="700">Grounding:</text>
+          <text x="354" y="176" fill="#334155" fontSize="8">Lead Title, Industry,</text>
+          <text x="354" y="190" fill="#334155" fontSize="8">Revenue, Source &amp; Size</text>
+          <text x="354" y="212" fill="#92400E" fontSize="8.3" fontWeight="700">Delivery:</text>
+          <text x="354" y="226" fill="#334155" fontSize="8">Record-Triggered Flow</text>
+          <text x="354" y="240" fill="#334155" fontSize="8">(Async + Fault Path)</text>
+          <rect x="354" y="264" width="132" height="44" rx="6" fill="#FFFFFF" stroke="#FCD34D" />
+          <text x="420" y="283" fill="#B45309" fontSize="8" fontWeight="700" textAnchor="middle">Auto Fit Summary</text>
+          <text x="420" y="298" fill="#475569" fontSize="7.6" textAnchor="middle">Saved to Lead Field</text>
+
+          {/* Project 4 */}
+          <rect x="508" y="70" width="152" height="252" rx="10" fill="#F5F3FF" stroke="#7C3AED" strokeWidth="1.5" />
+          <rect x="508" y="70" width="152" height="36" rx="10" fill="#5B21B6" />
+          <text x="584" y="86" fill="#FFFFFF" fontSize="9.2" fontWeight="700" textAnchor="middle">Project 4 (Interm.)</text>
+          <text x="584" y="100" fill="#EDE9FE" fontSize="8.2" fontWeight="600" textAnchor="middle">Support Assistant</text>
+          <text x="518" y="126" fill="#5B21B6" fontSize="8.3" fontWeight="700">Template Type:</text>
+          <text x="518" y="140" fill="#334155" fontSize="8">Service Reply / Flex</text>
+          <text x="518" y="162" fill="#5B21B6" fontSize="8.3" fontWeight="700">Grounding:</text>
+          <text x="518" y="176" fill="#334155" fontSize="8">Case Context +</text>
+          <text x="518" y="190" fill="#334155" fontSize="8">Knowledge RAG Data</text>
+          <text x="518" y="212" fill="#5B21B6" fontSize="8.3" fontWeight="700">Delivery:</text>
+          <text x="518" y="226" fill="#334155" fontSize="8">Agentforce Topic +</text>
+          <text x="518" y="240" fill="#334155" fontSize="8">Custom Agent Action</text>
+          <rect x="518" y="264" width="132" height="44" rx="6" fill="#FFFFFF" stroke="#C4B5FD" />
+          <text x="584" y="283" fill="#5B21B6" fontSize="8" fontWeight="700" textAnchor="middle">Cited Replies</text>
+          <text x="584" y="298" fill="#475569" fontSize="7.6" textAnchor="middle">Service Agent + Console</text>
+
+          {/* Project 5 */}
+          <rect x="672" y="70" width="152" height="252" rx="10" fill="#FFF1F2" stroke="#E11D48" strokeWidth="1.5" />
+          <rect x="672" y="70" width="152" height="36" rx="10" fill="#BE123C" />
+          <text x="748" y="86" fill="#FFFFFF" fontSize="9.2" fontWeight="700" textAnchor="middle">Project 5 (Advanced)</text>
+          <text x="748" y="100" fill="#FFE4E6" fontSize="8.2" fontWeight="600" textAnchor="middle">Sales Recommendation</text>
+          <text x="682" y="126" fill="#9F1239" fontSize="8.3" fontWeight="700">Template Type:</text>
+          <text x="682" y="140" fill="#334155" fontSize="8">Flex (Multi-Input)</text>
+          <text x="682" y="162" fill="#9F1239" fontSize="8.3" fontWeight="700">Grounding:</text>
+          <text x="682" y="176" fill="#334155" fontSize="8">Account + Opportunity +</text>
+          <text x="682" y="190" fill="#334155" fontSize="8">Flow/Apex Open Tasks</text>
+          <text x="682" y="212" fill="#9F1239" fontSize="8.3" fontWeight="700">Delivery:</text>
+          <text x="682" y="226" fill="#334155" fontSize="8">Flow / ConnectApi /</text>
+          <text x="682" y="240" fill="#334155" fontSize="8">LWC Deal Coach</text>
+          <rect x="682" y="264" width="132" height="44" rx="6" fill="#FFFFFF" stroke="#FDA4AF" />
+          <text x="748" y="283" fill="#BE123C" fontSize="8" fontWeight="700" textAnchor="middle">Next Best Action</text>
+          <text x="748" y="298" fill="#475569" fontSize="7.6" textAnchor="middle">Account + Opp Strategy</text>
+        </svg>
+      </div>
+    );
+  }
+
   return null;
 };

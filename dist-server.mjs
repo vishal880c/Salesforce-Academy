@@ -1,14 +1,42 @@
 // server.ts
 import "dotenv/config";
 import express from "express";
+import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
+import { getApp, getApps, initializeApp } from "firebase-admin/app";
+import { getAuth } from "firebase-admin/auth";
 import { GoogleGenAI, Type } from "@google/genai";
 var __filename = fileURLToPath(import.meta.url);
 var __dirname = path.dirname(__filename);
+var firebaseConfigPath = path.resolve(__dirname, "firebase-applet-config.json");
+var firebaseConfig = JSON.parse(fs.readFileSync(firebaseConfigPath, "utf8"));
+if (!firebaseConfig.projectId || firebaseConfig.projectId === "remixed-project-id") {
+  throw new Error("Firebase projectId is not configured in firebase-applet-config.json.");
+}
+var firebaseAdminApp = getApps().length ? getApp() : initializeApp({ projectId: firebaseConfig.projectId });
+var adminAuth = getAuth(firebaseAdminApp);
 var app = express();
 var PORT = 3e3;
 app.use(express.json({ limit: "1mb" }));
+async function requireAuthenticatedUser(req, res, next) {
+  const authHeader = req.headers.authorization;
+  if (!authHeader || !authHeader.startsWith("Bearer ")) {
+    res.status(401).json({ error: "Authentication required. Please sign in first." });
+    return;
+  }
+  const idToken = authHeader.slice("Bearer ".length).trim();
+  if (!idToken) {
+    res.status(401).json({ error: "Authentication required. Please sign in first." });
+    return;
+  }
+  try {
+    await adminAuth.verifyIdToken(idToken);
+    next();
+  } catch {
+    res.status(401).json({ error: "Invalid or expired session. Please sign in again." });
+  }
+}
 function getGeminiClient() {
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey || apiKey === "MY_GEMINI_API_KEY") {
@@ -26,7 +54,7 @@ function getGeminiClient() {
 app.get("/api/health", (_req, res) => {
   res.json({ status: "ok", service: "salesforce-academy" });
 });
-app.post("/api/ai/tutor", async (req, res) => {
+app.post("/api/ai/tutor", requireAuthenticatedUser, async (req, res) => {
   try {
     const {
       mode = "chat",
@@ -88,7 +116,7 @@ ${String(code).slice(0, 8e3)}
     res.status(500).json({ error: message });
   }
 });
-app.post("/api/ai/generate-questions", async (req, res) => {
+app.post("/api/ai/generate-questions", requireAuthenticatedUser, async (req, res) => {
   try {
     const {
       topic = "Apex Triggers",

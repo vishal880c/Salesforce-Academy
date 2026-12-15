@@ -1,6 +1,7 @@
 import { CurriculumModule, SyntaxExample, TrackId } from '../../types/academy';
 import { FUNDAMENTALS_AND_ADMIN_MODULES } from './fundamentalsAndAdmin';
 import { DEV_AND_LWC_MODULES } from './devAndLwc';
+import { PROMPT_BUILDER_MODULES } from './promptBuilder';
 
 interface AdvSeed {
   id: string;
@@ -1343,6 +1344,7 @@ export const ALL_MODULES: CurriculumModule[] = [
   ...FUNDAMENTALS_AND_ADMIN_MODULES,
   ...DEV_AND_LWC_MODULES,
   ...ADVANCED_MODULES,
+  ...PROMPT_BUILDER_MODULES,
 ];
 
 export interface TrackMeta {
@@ -1394,5 +1396,13 @@ export const TRACK_CATALOG: TrackMeta[] = [
     level: 'Advanced & Architect',
     moduleCount: 20,
     color: '#0F172A',
+  },
+  {
+    id: 'prompt_builder',
+    title: 'Prompt Builder & Agentforce AI',
+    subtitle: 'Generative AI, Prompt Templates, Grounding, Trust Layer, Flow/Apex, Agentforce & 5 Real-World Projects',
+    level: 'Intermediate to Advanced',
+    moduleCount: 9,
+    color: '#4F46E5',
   },
 ];

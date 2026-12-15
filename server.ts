@@ -1,16 +1,58 @@
 import 'dotenv/config';
-import express, { Request, Response } from 'express';
+import express, { NextFunction, Request, Response } from 'express';
+import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { getApp, getApps, initializeApp } from 'firebase-admin/app';
+import { getAuth } from 'firebase-admin/auth';
 import { GoogleGenAI, Type } from '@google/genai';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
+const firebaseConfigPath = path.resolve(__dirname, 'firebase-applet-config.json');
+const firebaseConfig = JSON.parse(fs.readFileSync(firebaseConfigPath, 'utf8')) as {
+  projectId?: string;
+};
+
+if (!firebaseConfig.projectId || firebaseConfig.projectId === 'remixed-project-id') {
+  throw new Error('Firebase projectId is not configured in firebase-applet-config.json.');
+}
+
+const firebaseAdminApp = getApps().length
+  ? getApp()
+  : initializeApp({ projectId: firebaseConfig.projectId });
+const adminAuth = getAuth(firebaseAdminApp);
+
 const app = express();
 const PORT = 3000;
 
 app.use(express.json({ limit: '1mb' }));
+
+async function requireAuthenticatedUser(
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> {
+  const authHeader = req.headers.authorization;
+  if (!authHeader || !authHeader.startsWith('Bearer ')) {
+    res.status(401).json({ error: 'Authentication required. Please sign in first.' });
+    return;
+  }
+
+  const idToken = authHeader.slice('Bearer '.length).trim();
+  if (!idToken) {
+    res.status(401).json({ error: 'Authentication required. Please sign in first.' });
+    return;
+  }
+
+  try {
+    await adminAuth.verifyIdToken(idToken);
+    next();
+  } catch {
+    res.status(401).json({ error: 'Invalid or expired session. Please sign in again.' });
+  }
+}
 
 function getGeminiClient(): GoogleGenAI {
   const apiKey = process.env.GEMINI_API_KEY;
@@ -31,7 +73,7 @@ app.get('/api/health', (_req: Request, res: Response) => {
   res.json({ status: 'ok', service: 'salesforce-academy' });
 });
 
-app.post('/api/ai/tutor', async (req: Request, res: Response) => {
+app.post('/api/ai/tutor', requireAuthenticatedUser, async (req: Request, res: Response) => {
   try {
     const {
       mode = 'chat',
@@ -118,7 +160,7 @@ Never claim to have direct access to the student's live production Salesforce or
   }
 });
 
-app.post('/api/ai/generate-questions', async (req: Request, res: Response) => {
+app.post('/api/ai/generate-questions', requireAuthenticatedUser, async (req: Request, res: Response) => {
   try {
     const {
       topic = 'Apex Triggers',

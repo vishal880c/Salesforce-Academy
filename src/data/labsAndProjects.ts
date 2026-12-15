@@ -561,6 +561,225 @@ export const GUIDED_PROJECTS: GuidedProject[] = [
     ],
     expectedOutput: 'Production-grade asynchronous bi-directional REST integration with full mock test coverage.',
   },
+  {
+    id: 'proj-ai-case-summary',
+    number: 8,
+    title: 'AI Case Summary (Prompt Builder Project 1)',
+    domain: 'Prompt Builder · Service Cloud',
+    difficulty: 'Beginner',
+    estimatedHours: 2,
+    summary:
+      'Build a Field Generation Prompt Template that analyzes Case records and displays a concise summary inside a custom Case field with one click.',
+    requirements: [
+      'Create a custom Long Text Area field `AI_Case_Summary__c` on Case with Read/Edit FLS.',
+      'Build a Field Generation Prompt Template grounded in `Case.Subject`, `Case.Priority`, `Case.Status`, and `Case.Description`.',
+      'Upgrade the Case Lightning Record Page to Dynamic Forms and bind the Prompt Template to `AI_Case_Summary__c`.',
+      'Preview against sample Cases, verify zero invented details, and Activate.',
+    ],
+    dataModel: [
+      { objectName: 'Case', fields: ['Subject', 'Priority', 'Status', 'Description', 'AI_Case_Summary__c'], relationship: 'Primary Input' },
+    ],
+    steps: [
+      { title: '1. Create Custom Field & Dynamic Form', detail: 'Add `AI_Case_Summary__c` on Case and upgrade the Case Record Page field section to Dynamic Forms.' },
+      { title: '2. Build Field Generation Template', detail: 'In Setup -> Prompt Builder, choose Field Generation, Object = Case, Target Field = `AI_Case_Summary__c`.' },
+      { title: '3. Ground, Preview & Bind', detail: 'Insert Case merge fields, test in Preview Settings, Activate, and select the template on the field property in Lightning App Builder.' },
+    ],
+    codeExamples: [
+      {
+        title: 'AI Case Summary Field Generation Prompt',
+        language: 'html',
+        code: `You are a professional Salesforce Service Cloud assistant.
+Summarize the Case below in 3 short bullet points (Issue, Urgency, Next Step):
+Subject: {!$Input:Case.Subject}
+Priority: {!$Input:Case.Priority}
+Status: {!$Input:Case.Status}
+Description: {!$Input:Case.Description}
+
+Instructions:
+- Use simple English under 80 words.
+- Use only the provided Case data; do not invent troubleshooting steps.`,
+      },
+    ],
+    testingChecklist: [
+      'Test clicking the Einstein sparkle icon next to AI_Case_Summary__c on an open Case.',
+      'Confirm incomplete Cases do not cause fabricated details.',
+    ],
+    expectedOutput: 'Support agents populate accurate 3-bullet Case summaries directly inside `Case.AI_Case_Summary__c`.',
+  },
+  {
+    id: 'proj-ai-email-generator',
+    number: 9,
+    title: 'AI Email Generator (Prompt Builder Project 2)',
+    domain: 'Prompt Builder · Sales Cloud',
+    difficulty: 'Beginner',
+    estimatedHours: 2,
+    summary:
+      'Build a Sales Email Prompt Template that fetches Contact (Recipient) and Account/Opportunity details to draft personalized customer emails.',
+    requirements: [
+      'Create a Sales Email Prompt Template with Recipient = Contact and Related Object = Account (or Opportunity).',
+      'Ground the prompt using `{!$Input:Recipient.FirstName}`, `{!$Input:Recipient.Title}`, `{!$Input:Account.Name}`, and `{!$Input:Account.Industry}`.',
+      'Enforce word count (<120 words), professional tone, subject line, and anti-hallucination guardrails.',
+      'Activate and test directly from a Contact record Email Composer.',
+    ],
+    dataModel: [
+      { objectName: 'Contact', fields: ['FirstName', 'Name', 'Title', 'Email'], relationship: 'Recipient Input' },
+      { objectName: 'Account', fields: ['Name', 'Industry', 'Type', 'Website'], relationship: 'Related To Input' },
+    ],
+    steps: [
+      { title: '1. Create Sales Email Template', detail: 'Click New Prompt Template -> Type = Sales Email -> Recipient = Contact, Related Object = Account.' },
+      { title: '2. Write Structured Email Prompt', detail: 'Insert Contact and Account merge fields via Insert Resource plus tone/length instructions.' },
+      { title: '3. Preview & Use in Sales Email', detail: 'Preview with a sample Contact + Account, Activate, and generate a draft inside Lightning Email Composer.' },
+    ],
+    codeExamples: [
+      {
+        title: 'Sales Email Generator Prompt Template',
+        language: 'html',
+        code: `You are a professional Salesforce sales assistant.
+Draft a personalized follow-up email for:
+Contact: {!$Input:Recipient.Name} ({!$Input:Recipient.Title})
+Company: {!$Input:Account.Name}
+Industry: {!$Input:Account.Industry}
+
+Instructions:
+- Include a clear Subject line.
+- Keep the body under 120 words in a warm, professional tone.
+- Do not invent pricing, discounts, or unverified product claims.`,
+      },
+    ],
+    testingChecklist: [
+      'Check Resolved Prompt confirms Contact Name, Title, and Account Industry populate cleanly.',
+      'Verify Draft with Einstein works inside the Contact Activity Email Composer.',
+    ],
+    expectedOutput: 'Sales reps generate tailored, CRM-grounded outreach emails in seconds without leaving Salesforce.',
+  },
+  {
+    id: 'proj-ai-lead-qualification',
+    number: 10,
+    title: 'AI Lead Qualification (Prompt Builder + Flow Project 3)',
+    domain: 'Prompt Builder · Flow Automation',
+    difficulty: 'Intermediate',
+    estimatedHours: 4,
+    summary:
+      'Analyze Lead attributes with a Flex Prompt Template and automate lead qualification summaries automatically using Salesforce Flow.',
+    requirements: [
+      'Create a custom field `AI_Qualification_Summary__c` on Lead.',
+      'Create and activate a Flex Prompt Template accepting `Lead` (`Input:targetLead`) returning a fit rating + BANT summary.',
+      'Build an After-Save Asynchronous Record-Triggered Flow on Lead Create/Update calling the Prompt Template Action.',
+      'Map `promptResponse` into Update Records and attach a Fault Path for error resilience.',
+    ],
+    dataModel: [
+      { objectName: 'Lead', fields: ['Name', 'Title', 'Company', 'Industry', 'NumberOfEmployees', 'LeadSource', 'AI_Qualification_Summary__c'], relationship: 'Primary Trigger Record' },
+    ],
+    steps: [
+      { title: '1. Build & Activate Flex Template', detail: 'Create Flex template `Lead_Qualification_Summary` with Lead object input and ICP scoring rules.' },
+      { title: '2. Build Async Record-Triggered Flow', detail: 'Trigger on Lead created/updated -> Run Asynchronously -> Add Prompt Template Action passing `{!$Record}`.' },
+      { title: '3. Store Output & Wire Fault Path', detail: 'Update `{!$Record.AI_Qualification_Summary__c}` with `{!PromptAction.promptResponse}` and log any Fault Path errors.' },
+    ],
+    codeExamples: [
+      {
+        title: 'Flex Prompt & Flow Automation Spec',
+        language: 'json',
+        code: `{
+  "flexTemplate": "Lead_Qualification_Summary",
+  "promptText": "Classify this Lead (High/Medium/Low Fit) in under 90 words using ONLY: Name {!$Input:targetLead.Name}, Title {!$Input:targetLead.Title}, Company {!$Input:targetLead.Company}, Industry {!$Input:targetLead.Industry}, Employees {!$Input:targetLead.NumberOfEmployees}, Source {!$Input:targetLead.LeadSource}.",
+  "flowAutomation": "Record-Triggered Flow (Lead After-Save Async) -> Prompt Action -> Update Lead.AI_Qualification_Summary__c + Fault Path"
+}`,
+      },
+    ],
+    testingChecklist: [
+      'Insert a new Lead with VP Title + 500 Employees and verify AI_Qualification_Summary__c populates asynchronously.',
+      'Test a Lead missing Industry/Employees to confirm no hallucinated metrics appear.',
+    ],
+    expectedOutput: 'Zero-click Flow + Prompt Builder pipeline delivering instant lead qualification summaries on every Lead.',
+  },
+  {
+    id: 'proj-ai-support-assistant',
+    number: 11,
+    title: 'AI Customer Support Assistant (Agentforce Project 4)',
+    domain: 'Prompt Builder · Agentforce + Knowledge',
+    difficulty: 'Intermediate',
+    estimatedHours: 5,
+    summary:
+      'Generate accurate customer support replies grounded in Case context and Knowledge articles, then integrate as an Agentforce Action.',
+    requirements: [
+      'Create a Service Reply or Flex Prompt Template grounded in Case (`Subject`, `Description`, `Comments`) + Knowledge Articles / Data 360 Retriever.',
+      'Include clear empathy, step-by-step instructions, and fallback escalation instructions if Knowledge lacks an answer.',
+      'Wrap the activated Prompt Template as a Custom Agent Action inside an Agentforce Topic (`Case_Support_Resolution`).',
+      'Test multi-turn queries in Agentforce Builder and inspect the Reasoning Plan Trace.',
+    ],
+    dataModel: [
+      { objectName: 'Case', fields: ['CaseNumber', 'Subject', 'Description', 'Status', 'ContactId'], relationship: 'Support Context' },
+      { objectName: 'Knowledge__kav', fields: ['Title', 'Summary', 'Article_Body__c', 'PublishStatus'], relationship: 'Data 360 Knowledge Grounding' },
+    ],
+    steps: [
+      { title: '1. Configure Grounded Support Prompt', detail: 'Create Service Reply / Flex template inserting Case fields and a Data 360 Knowledge Search Retriever.' },
+      { title: '2. Expose as Agentforce Agent Action', detail: 'Open Agentforce Builder -> Topic Case_Support_Resolution -> Add Custom Action -> Prompt Template.' },
+      { title: '3. Test in Agent Builder Trace', detail: 'Verify the Atlas Reasoning Engine selects your Topic, invokes the Prompt Action, and returns Knowledge-grounded replies.' },
+    ],
+    codeExamples: [
+      {
+        title: 'Agentforce Topic + Grounded Support Prompt Spec',
+        language: 'json',
+        code: `{
+  "topic": "Case_Support_Resolution",
+  "topicInstruction": "When a customer or agent asks how to troubleshoot a product issue, invoke Draft_Support_Reply grounded in Case and published Knowledge.",
+  "promptGuardrail": "Provide numbered troubleshooting steps ONLY from grounded Knowledge articles. If not found, recommend escalating to Tier 2 Support."
+}`,
+      },
+    ],
+    testingChecklist: [
+      'Verify Agentforce Builder Plan Trace invokes Draft_Support_Reply.',
+      'Verify unanswerable questions trigger polite Tier 2 escalation instead of guessing.',
+    ],
+    expectedOutput: 'Knowledge-grounded Agentforce Customer Support Assistant delivering accurate, empathetic replies.',
+  },
+  {
+    id: 'proj-ai-sales-recommendation',
+    number: 12,
+    title: 'AI Sales Recommendation (Advanced Flex Project 5)',
+    domain: 'Prompt Builder · Revenue Intelligence',
+    difficulty: 'Advanced',
+    estimatedHours: 6,
+    summary:
+      'Use a multi-input Flex Prompt Template analyzing both Account and Opportunity data to generate personalized next-best-action sales recommendations.',
+    requirements: [
+      'Configure a Multi-Input Flex Prompt Template accepting `Account` (`Input:targetAccount`), `Opportunity` (`Input:targetOpp`), and optional Flow/Apex recent activity context.',
+      'Analyze Industry, Account Rating, Opportunity Stage, Amount, CloseDate, Probability, and NextStep together.',
+      'Output structured, actionable deal coaching (Executive Alignment, Risk Flag, Recommended Next Step) or JSON for LWC / Lightning Types.',
+      'Invoke via Flow Action or Apex `ConnectApi.EinsteinLLM` and validate across Closed Lost vs Late-Stage Deals.',
+    ],
+    dataModel: [
+      { objectName: 'Account', fields: ['Name', 'Industry', 'Type', 'Rating', 'AnnualRevenue'], relationship: 'Multi-Input #1' },
+      { objectName: 'Opportunity', fields: ['Name', 'StageName', 'Amount', 'CloseDate', 'NextStep', 'Probability'], relationship: 'Multi-Input #2' },
+    ],
+    steps: [
+      { title: '1. Create Multi-Input Flex Template', detail: 'In Prompt Builder, create Flex template `Account_Opp_Sales_Coach` with Account + Opportunity object inputs.' },
+      { title: '2. Ground with Flow/Apex Activity Context', detail: 'Optionally attach a Template-Triggered Prompt Flow summarizing the last 3 Open Tasks / Stage changes.' },
+      { title: '3. Test & Invoke via Flow / Apex', detail: 'Preview across high-value and stalled deals, Activate, and call via Screen Flow or `ConnectApi.EinsteinLLM`.' },
+    ],
+    codeExamples: [
+      {
+        title: 'Multi-Input Flex Prompt + ConnectApi Invocation',
+        language: 'html',
+        code: `You are a strategic Enterprise Sales Coach.
+Analyze the Account and Opportunity data below and generate 3 concrete next-best-action sales recommendations:
+
+Account: {!$Input:targetAccount.Name} | Industry: {!$Input:targetAccount.Industry} | Rating: {!$Input:targetAccount.Rating}
+Opportunity: {!$Input:targetOpp.Name} | Stage: {!$Input:targetOpp.StageName} | Amount: {!$Input:targetOpp.Amount}
+Close Date: {!$Input:targetOpp.CloseDate} | Current Next Step: {!$Input:targetOpp.NextStep}
+
+Instructions:
+1. Flag any missing NextStep or close-date risk based strictly on the provided fields.
+2. Provide 3 prioritized recommendations (Executive Sponsor, Value Proof, Next Meeting Goal).
+3. Keep under 140 words and do not invent competitor names or discount approvals.`,
+      },
+    ],
+    testingChecklist: [
+      'Preview with an Opportunity in Negotiation/Review lacking a NextStep and confirm risk recommendation appears.',
+      'Confirm multi-input parameters pass cleanly via Preview Settings and Flow/Apex.',
+    ],
+    expectedOutput: 'Personalized, multi-object Flex AI Sales Coach actionable inside Account/Opportunity workflows.',
+  },
 ];
 
 export const CERTIFICATION_PATHS: CertificationPath[] = [
@@ -760,7 +979,19 @@ export const CERTIFICATION_PATHS: CertificationPath[] = [
     durationMinutes: 105,
     questionCount: 60,
     prerequisites: 'Salesforce Platform familiarity + Prompt & Data basics',
-    relatedModuleIds: ['adv-agentforce', 'adv-data-cloud', 'adm-flow-builder', 'dev-apex-intro'],
+    relatedModuleIds: [
+      'pb-intro-ai',
+      'pb-template-types-components',
+      'pb-grounding-merge-fields',
+      'pb-trust-layer-security',
+      'pb-prompt-engineering',
+      'pb-practical-testing-mgmt',
+      'pb-flow-apex-integration',
+      'pb-agentforce-advanced',
+      'pb-real-world-projects',
+      'adv-agentforce',
+      'adv-data-cloud',
+    ],
     sections: [
       { name: 'Prompt Engineering', weightPercent: 30, keyTopics: ['Prompt Builder', 'Grounding with Merge Fields/Flows/Apex', 'Prompt Defense'] },
       { name: 'Agentforce Concepts', weightPercent: 30, keyTopics: ['Atlas Reasoning Engine', 'Topics', 'Standard vs Custom Actions', 'Agent Testing Center'] },
